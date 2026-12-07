@@ -4,7 +4,7 @@
   "private": true,
   "description": "PDF reader and editor for Android, built with Capacitor",
   "scripts": {
-    "prepare-web": "node scripts/prepare-web.js",
+    "prepare-web": "node prepare-web.js",
     "sync": "npm run prepare-web && npx cap sync android"
   },
   "dependencies": {

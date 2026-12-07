@@ -35,6 +35,47 @@ jobs:
       - name: Add Android project
         run: npx cap add android
 
+      - name: Add file-saving plugin
+        run: |
+          DIR=android/app/src/main/java/com/pdfeditor/app
+          cp native/FileAccessPlugin.java $DIR/FileAccessPlugin.java
+          cat > $DIR/MainActivity.java <<'JAVA'
+          package com.pdfeditor.app;
+
+          import android.os.Bundle;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  registerPlugin(FileAccessPlugin.class);
+                  super.onCreate(savedInstanceState);
+              }
+          }
+          JAVA
+
+      - name: Let other apps open PDFs with this app
+        run: |
+          python3 - <<'PY'
+          p = 'android/app/src/main/AndroidManifest.xml'
+          s = open(p).read()
+          f = '''
+                  <intent-filter>
+                      <action android:name="android.intent.action.VIEW" />
+                      <action android:name="android.intent.action.EDIT" />
+                      <category android:name="android.intent.category.DEFAULT" />
+                      <category android:name="android.intent.category.BROWSABLE" />
+                      <data android:scheme="content" android:mimeType="application/pdf" />
+                      <data android:scheme="file" android:mimeType="application/pdf" />
+                  </intent-filter>
+          '''
+          marker = '</activity>'
+          assert marker in s
+          s = s.replace(marker, f + '        ' + marker, 1)
+          open(p, 'w').write(s)
+          PY
+          grep -n "application/pdf" android/app/src/main/AndroidManifest.xml
+
       - name: Generate app icons
         run: npx --yes @capacitor/assets generate --android
 

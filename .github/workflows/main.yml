@@ -35,6 +35,9 @@ jobs:
       - name: Add Android project
         run: npx cap add android
 
+      - name: Generate app icons
+        run: npx --yes @capacitor/assets generate --android
+
       - name: Sync web files into Android
         run: npx cap sync android
 
@@ -69,4 +72,3 @@ jobs:
           name: PDF Editor ${{ github.run_number }}
           files: pdf-editor.apk
           make_latest: true
-

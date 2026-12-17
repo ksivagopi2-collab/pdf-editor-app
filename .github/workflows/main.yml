@@ -1,46 +1,210 @@
-name: Build Android APK
-
+name: Build Sky Task APK
 on:
-  push:
-    branches: [ main, master ]
   workflow_dispatch:
-
-permissions:
-  contents: write
-
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out code
-        uses: actions/checkout@v4
-
-      - name: Set up Node
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 20
-
-      - name: Set up Java
-        uses: actions/setup-java@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
-
-      - name: Install packages
-        run: npm install
-
-      - name: Prepare web files
-        run: npm run prepare-web
-
-      - name: Add Android project
-        run: npx cap add android
-
-      - name: Add file-saving plugin
+      - run: mkdir -p www && cp index.html www/index.html
+      - run: npm install
+      - run: npx cap add android
+      - run: npx cap sync android
+      - name: Create notification tones
         run: |
-          DIR=android/app/src/main/java/com/pdfeditor/app
-          cp native/FileAccessPlugin.java $DIR/FileAccessPlugin.java
-          cat > $DIR/MainActivity.java <<'JAVA'
-          package com.pdfeditor.app;
+          mkdir -p android/app/src/main/res/raw
+          python3 - <<'PY'
+          import wave, struct, math
+          tones = {
+            'bell': [(880,.35),(660,.5),(880,.35),(660,.5),(880,.35),(660,.5)],
+            'chime': [(523,.25),(659,.25),(784,.5),(523,.25),(659,.25),(784,.5)],
+            'beep': [(1000,.2),(0,.1)]*8,
+            'melody': [(392,.25),(494,.25),(587,.25),(784,.6),(392,.25),(494,.25),(587,.25),(784,.6)],
+            'silent': [(0,.3)],
+          }
+          rate = 22050
+          for name, notes in tones.items():
+              frames = []
+              for f, d in notes:
+                  n = int(rate * d)
+                  for i in range(n):
+                      env = 1.0 if i > 200 else i / 200.0
+                      v = 0.0 if f == 0 else math.sin(2 * math.pi * f * i / rate) * env * 0.97
+                      frames.append(struct.pack('<h', int(v * 32767)))
+              w = wave.open('android/app/src/main/res/raw/tone_%s.wav' % name, 'wb')
+              w.setnchannels(1)
+              w.setsampwidth(2)
+              w.setframerate(rate)
+              w.writeframes(b''.join(frames))
+              w.close()
+          PY
+      - run: sed -i 's#</manifest>#<uses-permission android:name="android.permission.USE_BIOMETRIC"/><uses-permission android:name="android.permission.POST_NOTIFICATIONS"/><uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/><uses-permission android:name="android.permission.USE_EXACT_ALARM"/><uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/><uses-permission android:name="android.permission.RECORD_AUDIO"/><queries><intent><action android:name="android.speech.RecognitionService"/></intent><intent><action android:name="android.speech.action.RECOGNIZE_SPEECH"/></intent></queries></manifest>#' android/app/src/main/AndroidManifest.xml
+      - name: Add home screen widget (native code)
+        run: |
+          mkdir -p android/app/src/main/java/com/skytask/app android/app/src/main/res/layout android/app/src/main/res/drawable android/app/src/main/res/xml
+          ls android/app/src/main/java/com/skytask/app
+          cat > android/app/src/main/java/com/skytask/app/SkyWidgetProvider.java <<'EOF_SKY'
+          package com.skytask.app;
+
+          import android.app.PendingIntent;
+          import android.appwidget.AppWidgetManager;
+          import android.appwidget.AppWidgetProvider;
+          import android.content.ComponentName;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.content.SharedPreferences;
+          import android.widget.RemoteViews;
+          import org.json.JSONArray;
+          import org.json.JSONObject;
+          import java.text.SimpleDateFormat;
+          import java.util.Calendar;
+          import java.util.Date;
+          import java.util.Locale;
+
+          public class SkyWidgetProvider extends AppWidgetProvider {
+
+              @Override
+              public void onUpdate(Context c, AppWidgetManager m, int[] ids) {
+                  for (int id : ids) {
+                      m.updateAppWidget(id, build(c));
+                  }
+              }
+
+              public static void refreshAll(Context c) {
+                  AppWidgetManager m = AppWidgetManager.getInstance(c);
+                  int[] ids = m.getAppWidgetIds(new ComponentName(c, SkyWidgetProvider.class));
+                  for (int id : ids) {
+                      m.updateAppWidget(id, build(c));
+                  }
+              }
+
+              static RemoteViews build(Context c) {
+                  RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.sky_widget);
+                  String head = "Sky Task";
+                  String tasks = "";
+                  String money = "";
+                  String buy = "";
+                  String rem = "";
+                  try {
+                      SharedPreferences sp = c.getSharedPreferences("skywidget", Context.MODE_PRIVATE);
+                      JSONObject o = new JSONObject(sp.getString("data", "{}"));
+                      JSONObject lab = o.optJSONObject("lab");
+                      if (lab == null) lab = new JSONObject();
+                      Date now = new Date();
+                      String today = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(now);
+                      String month = today.substring(0, 7);
+                      head = "☁ Sky Task · " + new SimpleDateFormat("EEE, d MMM", new Locale(o.optString("loc", "ta"))).format(now);
+
+                      JSONObject tk = o.optJSONObject("tasks");
+                      JSONArray ta = tk == null ? null : tk.optJSONArray(today);
+                      if (ta == null || ta.length() == 0) {
+                          tasks = "✅ " + lab.optString("noTask", "No tasks today");
+                      } else {
+                          StringBuilder sb = new StringBuilder("✅ " + lab.optString("tasks", "Tasks") + " (" + ta.length() + ")");
+                          int n = Math.min(ta.length(), 4);
+                          for (int i = 0; i < n; i++) {
+                              sb.append("\n• ").append(ta.optString(i));
+                          }
+                          if (ta.length() > n) sb.append("\n+").append(ta.length() - n);
+                          tasks = sb.toString();
+                      }
+
+                      JSONArray ba = o.optJSONArray("buy");
+                      if (ba == null || ba.length() == 0) {
+                          buy = "\uD83E\uDDFA " + lab.optString("noBuy", "Nothing to buy");
+                      } else {
+                          StringBuilder bb = new StringBuilder("\uD83E\uDDFA " + lab.optString("buy", "Buy today") + ": ");
+                          for (int i = 0; i < ba.length(); i++) {
+                              JSONObject b = ba.optJSONObject(i);
+                              if (b == null) continue;
+                              if (i > 0) bb.append(" \u00B7 ");
+                              bb.append(b.optString("n", "")).append(" ").append(b.optInt("c", 0));
+                          }
+                          buy = bb.toString();
+                      }
+
+                      boolean hide = o.optBoolean("hide", false);
+                      String cur = o.optString("cur", "₹");
+                      JSONObject sp2 = o.optJSONObject("spent");
+                      double todaySpent = sp2 == null ? 0 : sp2.optDouble(today, 0);
+                      JSONObject mo = o.optJSONObject("month");
+                      JSONObject mm = mo == null ? null : mo.optJSONObject(month);
+                      double mExp = mm == null ? 0 : mm.optDouble("e", 0);
+                      double mInc = mm == null ? 0 : mm.optDouble("i", 0);
+                      if (hide) {
+                          money = "💰 " + lab.optString("spent", "Spent") + " " + cur + "••••";
+                      } else {
+                          money = "💰 " + lab.optString("spent", "Spent") + " " + cur + String.format(Locale.US, "%.0f", todaySpent)
+                                  + " · " + lab.optString("month", "Month") + " " + cur + String.format(Locale.US, "%.0f", mExp)
+                                  + " · " + lab.optString("income", "Income") + " " + cur + String.format(Locale.US, "%.0f", mInc);
+                      }
+
+                      JSONObject di = o.optJSONObject("diary");
+                      int dn = di == null ? 0 : di.optInt(today, 0);
+                      money = money + "\n📔 " + lab.optString("diary", "Diary") + ": " + dn;
+
+                      JSONArray ra = o.optJSONArray("rem");
+                      String next = null;
+                      if (ra != null) {
+                          for (int i = 0; i < ra.length(); i++) {
+                              JSONObject r = ra.optJSONObject(i);
+                              if (r == null) continue;
+                              String d = r.optString("d", "");
+                              if (d.compareTo(today) >= 0) {
+                                  String tm = r.optString("tm", "");
+                                  next = "🔔 " + r.optString("t", "") + " · " + d.substring(5) + (tm.length() > 0 ? " " + tm : "");
+                                  break;
+                              }
+                          }
+                      }
+                      rem = next != null ? next : "🔔 " + lab.optString("noRem", "No reminders");
+                  } catch (Exception e) {
+                      tasks = "Sky Task";
+                  }
+                  v.setTextViewText(R.id.w_head, head);
+                  v.setTextViewText(R.id.w_tasks, tasks);
+                  v.setTextViewText(R.id.w_buy, buy);
+                  v.setTextViewText(R.id.w_money, money);
+                  v.setTextViewText(R.id.w_rem, rem);
+                  Intent i = new Intent(c, MainActivity.class);
+                  i.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                  PendingIntent pi = PendingIntent.getActivity(c, 0, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+                  v.setOnClickPendingIntent(R.id.w_root, pi);
+                  return v;
+              }
+          }
+          EOF_SKY
+          cat > android/app/src/main/java/com/skytask/app/SkyWidgetPlugin.java <<'EOF_SKY'
+          package com.skytask.app;
+
+          import android.content.Context;
+          import com.getcapacitor.Plugin;
+          import com.getcapacitor.PluginCall;
+          import com.getcapacitor.PluginMethod;
+          import com.getcapacitor.annotation.CapacitorPlugin;
+
+          @CapacitorPlugin(name = "SkyWidget")
+          public class SkyWidgetPlugin extends Plugin {
+
+              @PluginMethod
+              public void update(PluginCall call) {
+                  String data = call.getString("data", "{}");
+                  Context c = getContext();
+                  c.getSharedPreferences("skywidget", Context.MODE_PRIVATE).edit().putString("data", data).apply();
+                  SkyWidgetProvider.refreshAll(c);
+                  call.resolve();
+              }
+          }
+          EOF_SKY
+          cat > android/app/src/main/java/com/skytask/app/MainActivity.java <<'EOF_SKY'
+          package com.skytask.app;
 
           import android.os.Bundle;
           import com.getcapacitor.BridgeActivity;
@@ -48,68 +212,99 @@ jobs:
           public class MainActivity extends BridgeActivity {
               @Override
               public void onCreate(Bundle savedInstanceState) {
-                  registerPlugin(FileAccessPlugin.class);
+                  registerPlugin(SkyWidgetPlugin.class);
                   super.onCreate(savedInstanceState);
               }
           }
-          JAVA
-
-      - name: Let other apps open PDFs with this app
+          EOF_SKY
+          cat > android/app/src/main/res/layout/sky_widget.xml <<'EOF_SKY'
+          <?xml version="1.0" encoding="utf-8"?>
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:id="@+id/w_root"
+              android:layout_width="match_parent"
+              android:layout_height="match_parent"
+              android:orientation="vertical"
+              android:padding="12dp"
+              android:background="@drawable/sky_widget_bg">
+              <TextView
+                  android:id="@+id/w_head"
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:textColor="#FFFFFF"
+                  android:textSize="15sp"
+                  android:textStyle="bold"
+                  android:maxLines="1" />
+              <TextView
+                  android:id="@+id/w_tasks"
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:layout_marginTop="6dp"
+                  android:textColor="#FFFFFF"
+                  android:textSize="13sp" />
+              <TextView
+                  android:id="@+id/w_buy"
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:layout_marginTop="6dp"
+                  android:textColor="#FFFFFF"
+                  android:textSize="13sp"
+                  android:textStyle="bold" />
+              <TextView
+                  android:id="@+id/w_money"
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:layout_marginTop="6dp"
+                  android:textColor="#FFE9F3"
+                  android:textSize="12sp" />
+              <TextView
+                  android:id="@+id/w_rem"
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:layout_marginTop="6dp"
+                  android:textColor="#FFFFFF"
+                  android:textSize="12sp"
+                  android:maxLines="2" />
+          </LinearLayout>
+          EOF_SKY
+          cat > android/app/src/main/res/drawable/sky_widget_bg.xml <<'EOF_SKY'
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <gradient android:startColor="#3B4A8F" android:endColor="#8B3FA8" android:angle="315" />
+              <corners android:radius="22dp" />
+          </shape>
+          EOF_SKY
+          cat > android/app/src/main/res/xml/sky_widget_info.xml <<'EOF_SKY'
+          <?xml version="1.0" encoding="utf-8"?>
+          <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+              android:minWidth="250dp"
+              android:minHeight="140dp"
+              android:updatePeriodMillis="1800000"
+              android:initialLayout="@layout/sky_widget"
+              android:resizeMode="horizontal|vertical"
+              android:widgetCategory="home_screen" />
+          EOF_SKY
+          sed -i 's#</application>#<receiver android:name="com.skytask.app.SkyWidgetProvider" android:label="Sky Task" android:exported="true"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/sky_widget_info"/></receiver></application>#' android/app/src/main/AndroidManifest.xml
+          grep -c SkyWidgetProvider android/app/src/main/AndroidManifest.xml
+      - name: Use fixed signing key (so updates install over the old app)
+        env:
+          KS: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
         run: |
-          python3 - <<'PY'
-          p = 'android/app/src/main/AndroidManifest.xml'
-          s = open(p).read()
-          f = '''
-                  <intent-filter>
-                      <action android:name="android.intent.action.VIEW" />
-                      <action android:name="android.intent.action.EDIT" />
-                      <category android:name="android.intent.category.DEFAULT" />
-                      <category android:name="android.intent.category.BROWSABLE" />
-                      <data android:scheme="content" android:mimeType="application/pdf" />
-                      <data android:scheme="file" android:mimeType="application/pdf" />
-                  </intent-filter>
-          '''
-          marker = '</activity>'
-          assert marker in s
-          s = s.replace(marker, f + '        ' + marker, 1)
-          open(p, 'w').write(s)
-          PY
-          grep -n "application/pdf" android/app/src/main/AndroidManifest.xml
-
-      - name: Generate app icons
-        run: npx --yes @capacitor/assets generate --android
-
-      - name: Sync web files into Android
-        run: npx cap sync android
-
-      - name: Set version number
-        run: |
-          sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/" android/app/build.gradle
-          sed -i "s/versionName \"1.0\"/versionName \"1.0.${{ github.run_number }}\"/" android/app/build.gradle
-          grep -n "versionCode\|versionName" android/app/build.gradle
-
-      - name: Use the fixed signing key
-        run: |
-          mkdir -p ~/.android
-          cp debug.keystore ~/.android/debug.keystore
-
-      - name: Build APK
-        working-directory: android
-        run: chmod +x gradlew && ./gradlew assembleDebug
-
-      - name: Rename APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk pdf-editor.apk
-
-      - name: Upload APK as a download
-        uses: actions/upload-artifact@v4
+          if [ -n "$KS" ]; then
+            echo "$KS" | base64 -d > android/app/sky.keystore
+            mkdir -p ~/.android && cp android/app/sky.keystore ~/.android/debug.keystore
+            sed -i "0,/^android {/s##android {\n    signingConfigs {\n        debug {\n            storeFile file('sky.keystore')\n            storePassword 'android'\n            keyAlias 'androiddebugkey'\n            keyPassword 'android'\n        }\n    }#" android/app/build.gradle
+            echo "Using fixed key"
+            keytool -list -keystore android/app/sky.keystore -storepass android | grep -i "fingerprint" || true
+          else
+            echo "No key secret found - using a random key"
+          fi
+      - run: sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/" android/app/build.gradle
+      - run: cd android && ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
         with:
-          name: pdf-editor-apk
-          path: pdf-editor.apk
-
-      - name: Publish release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: v${{ github.run_number }}
-          name: PDF Editor ${{ github.run_number }}
-          files: pdf-editor.apk
-          make_latest: true
+          name: SkyTask-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Show APK signature fingerprint
+        run: |
+          AP=$(ls $ANDROID_HOME/build-tools/*/apksigner | tail -1)
+          $AP verify --print-certs android/app/build/outputs/apk/debug/app-debug.apk | grep -i "SHA-256" || true

@@ -1,1 +1,1255 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sky Task</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;500;700&display=swap">
+<style>
+:root{--p:#2563eb;--bg:#f4f6fb;--card:#fff;--tx:#1b2333;--mu:#6b7487;--bd:#e3e7ef;--ok:#16a34a;--bad:#dc2626;--warn:#d97706}
+body.dark{--bg:#0f141d;--card:#18202c;--tx:#e8edf5;--mu:#93a0b5;--bd:#2a3445}
+[hidden]{display:none!important}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{font-size:16px}
+body{margin:0;font-family:'Noto Sans Tamil',system-ui,sans-serif;background:var(--bg);color:var(--tx);padding-bottom:76px;min-height:100vh}
+header{background:var(--p);color:#fff;padding:14px 16px;position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between}
+header h1{margin:0;font-size:1.25rem}
+header small{opacity:.9}
+main{padding:12px;max-width:760px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:10px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sp{justify-content:space-between}
+.grow{flex:1}
+h2{font-size:1.05rem;margin:4px 0 8px}
+.mu{color:var(--mu);font-size:.85rem}
+button,.btn{font:inherit;border:0;border-radius:10px;padding:8px 12px;background:var(--p);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--p);border:1px solid var(--p)}
+button.sm{padding:4px 9px;font-size:.82rem}
+button.red{background:var(--bad)}
+input,select,textarea{font:inherit;width:100%;padding:9px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx)}
+textarea{min-height:70px}
+label{display:block;font-size:.82rem;color:var(--mu);margin:8px 0 3px}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--bd);display:flex;z-index:6}
+nav button{flex:1;background:none;color:var(--mu);border-radius:0;padding:8px 0;font-size:.6rem;line-height:1.3}
+nav button.on{color:var(--p);font-weight:700}
+nav button span{display:block;font-size:1.3rem}
+.fab{position:fixed;right:16px;bottom:88px;width:54px;height:54px;border-radius:50%;font-size:1.8rem;padding:0;box-shadow:0 4px 14px #0004;z-index:6}
+.badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:.75rem;color:#fff}
+.b-done{background:var(--ok)}.b-part{background:var(--warn)}.b-none{background:#7b8498}
+.stat{flex:1;min-width:90px;text-align:center;padding:10px;border-radius:12px;background:var(--bg)}
+.stat b{display:block;font-size:1.05rem}
+.inc{color:var(--ok)}.exp{color:var(--bad)}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th,td{padding:6px 4px;border-bottom:1px solid var(--bd);text-align:left}
+td.r,th.r{text-align:right}
+.bar{height:7px;border-radius:5px;background:var(--p);opacity:.75}
+.seg{display:flex;border:1px solid var(--p);border-radius:10px;overflow:hidden}
+.seg button{flex:1;border-radius:0;background:transparent;color:var(--p);padding:6px}
+.seg button.on{background:var(--p);color:#fff}
+.sheet{position:fixed;inset:0;background:#0007;z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet>div{background:var(--bg);width:100%;max-width:760px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dots{display:flex;gap:14px;justify-content:center;margin:18px 0}
+.dots i{width:16px;height:16px;border-radius:50%;border:2px solid #fff;display:block}
+.dots i.f{background:#fff}
+#lock{position:fixed;inset:0;background:var(--p);color:#fff;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
+.pad{display:grid;grid-template-columns:repeat(3,72px);gap:12px;justify-content:center}
+.pad button{background:#ffffff26;height:60px;font-size:1.4rem;border-radius:16px}
+.sw{width:34px;height:34px;border-radius:50%;border:3px solid transparent;padding:0}
+.sw.on{border-color:var(--tx)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:90px;background:#222;color:#fff;padding:9px 16px;border-radius:99px;z-index:60;font-size:.9rem;max-width:90%}
+.imp{border-left:4px solid var(--warn)}
+.tag{display:inline-block;background:var(--bg);border:1px solid var(--bd);color:var(--p);padding:1px 8px;border-radius:99px;font-size:.78rem;margin:2px 3px 0 0;cursor:pointer}
+.dd{width:24px;height:24px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-size:.68rem;background:var(--bg);border:1px solid var(--bd);margin-right:3px}
+.dd.on{background:var(--ok);color:#fff;border-color:var(--ok)}.dd.na{opacity:.35}
+.ovd{border-left:4px solid var(--bad)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.ch{font-size:.7rem;color:var(--mu);padding:2px 0}
+.cd{padding:6px 0 3px;border-radius:9px;font-size:.88rem;cursor:pointer;border:1px solid transparent}
+.cd.tdy{border-color:var(--p)}.cd.sel{background:var(--p);color:#fff}
+.dot{display:block;width:6px;height:6px;border-radius:50%;margin:2px auto 0;background:transparent}
+.dot.on{background:var(--ok)}.dot.imp{background:var(--warn)}.cd.sel .dot.on,.cd.sel .dot.imp{background:#fff}
+.th{width:72px;height:72px;object-fit:cover;border-radius:8px;margin:3px;cursor:pointer}
+.iw{position:relative;display:inline-block}.iw b{position:absolute;top:-2px;right:-2px;background:var(--bad);color:#fff;border-radius:99px;width:20px;height:20px;text-align:center;line-height:20px;font-size:.75rem;cursor:pointer}
+.lg{display:flex;align-items:center;gap:6px;margin:4px 0;font-size:.92rem}.lg i{width:12px;height:12px;border-radius:3px;display:inline-block;flex:none}
 
+/* ===== modern look (v12) ===== */
+
+.rt{margin:6px 0;line-height:1.55}
+.rt .sh{font-weight:800;font-size:1.08rem;color:var(--p);margin:10px 0 3px;padding-bottom:3px;border-bottom:2px solid var(--tint)}
+.rt .bl{display:flex;gap:8px;padding-left:4px}.rt .bl i{font-style:normal;color:var(--p);font-weight:700;flex:none}
+.tb{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 6px}
+.tb button{padding:6px 11px;font-size:.82rem}
+.shp{display:flex;gap:4px;flex-wrap:wrap;background:var(--tint);padding:8px;border-radius:14px;margin-bottom:6px}
+.shp button{background:var(--card);color:var(--tx);box-shadow:none;padding:5px 9px;font-size:1.15rem;border-radius:10px}
+#skp{position:fixed;inset:0;z-index:40;background:#0b1020cc;backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:10px}
+.skb{background:var(--card);border-radius:24px;padding:12px;display:flex;flex-direction:column;gap:8px;max-width:100%;box-shadow:0 20px 50px -10px #000a}
+#skv{touch-action:none;border-radius:16px;background:#fff;box-shadow:inset 0 0 0 1px #0002}
+.skb .tl{padding:7px 12px;font-size:1.05rem;background:var(--tint);color:var(--tx);box-shadow:none}
+.skb .tl.on{background:var(--p);color:#fff}
+.skb .sw{width:30px;height:30px}
+
+:root{--r:20px;--sh:0 1px 2px rgba(16,24,40,.05),0 10px 28px -12px rgba(16,24,40,.18);--tint:rgba(37,99,235,.10)}
+body{background:var(--bg);background-image:radial-gradient(1200px 380px at 50% -120px,color-mix(in srgb,var(--p) 16%,transparent),transparent);background-repeat:no-repeat;letter-spacing:.005em;padding-bottom:110px}
+body.dark{--sh:0 1px 2px rgba(0,0,0,.4),0 10px 28px -12px rgba(0,0,0,.6)}
+@supports (color:color-mix(in srgb,red,blue)){:root{--tint:color-mix(in srgb,var(--p) 11%,transparent)}}
+header{background:linear-gradient(135deg,var(--p) 0%,color-mix(in srgb,var(--p) 55%,var(--p2,#7c3aed)) 100%);padding:18px 18px 22px;border-radius:0 0 28px 28px;box-shadow:0 10px 30px -12px color-mix(in srgb,var(--p) 70%,#000);position:sticky;top:0}
+header h1{font-size:1.4rem;font-weight:800;letter-spacing:.01em}
+header h1 span{background:#ffffff30;padding:2px 8px;border-radius:99px;font-weight:600;vertical-align:middle;opacity:1!important}
+header small{opacity:.85;font-size:.82rem}
+#hr button{background:#ffffff2e!important;backdrop-filter:blur(6px);border-radius:12px;padding:7px 11px}
+main{padding:16px 14px}
+.card{border:0;border-radius:var(--r);box-shadow:var(--sh);padding:16px;margin-bottom:14px;animation:up .35s ease both}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h2{font-size:1.08rem;font-weight:700;margin:2px 0 10px}
+button,.btn{border-radius:13px;padding:10px 16px;font-weight:600;background:linear-gradient(180deg,color-mix(in srgb,var(--p) 88%,#fff),var(--p));box-shadow:0 4px 12px -4px color-mix(in srgb,var(--p) 70%,transparent);transition:transform .08s,filter .15s}
+button:active{transform:scale(.97);filter:brightness(.95)}
+button.ghost{background:var(--tint);color:var(--p);border:0;box-shadow:none}
+button.red{background:linear-gradient(180deg,#ef4444,var(--bad));box-shadow:0 4px 12px -4px rgba(220,38,38,.6)}
+button.sm{padding:6px 12px;border-radius:11px}
+input,select,textarea{border:1.5px solid transparent;background:color-mix(in srgb,var(--tx) 5%,var(--card));border-radius:14px;padding:11px 13px;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 4px var(--tint)}
+input[type=checkbox]{accent-color:var(--p)}
+label{font-weight:600;font-size:.8rem;margin:12px 0 5px;letter-spacing:.02em}
+nav{left:12px;right:12px;bottom:12px;border:0;border-radius:26px;padding:6px;background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 12px 34px -8px rgba(16,24,40,.3),0 0 0 1px color-mix(in srgb,var(--tx) 6%,transparent);gap:2px}
+nav button{background:none!important;box-shadow:none;border-radius:20px;padding:7px 0 6px;font-weight:500;transition:background .2s}
+nav button.on{background:var(--tint)!important;color:var(--p);font-weight:700}
+nav button span{font-size:1.3rem;transition:transform .2s}
+nav button.on span{transform:translateY(-1px) scale(1.12)}
+.fab{right:20px;bottom:100px;width:58px;height:58px;border-radius:20px;font-size:2rem;box-shadow:0 12px 26px -6px color-mix(in srgb,var(--p) 80%,#000)}
+.stat{background:var(--tint);border-radius:18px;padding:14px 8px;font-size:.8rem;color:var(--mu)}
+.stat b{font-size:1.25rem;font-weight:800;color:var(--tx);margin-bottom:2px}
+.stat b.inc{color:var(--ok)}.stat b.exp{color:var(--bad)}
+.seg{border:0;background:var(--tint);border-radius:15px;padding:4px;gap:3px}
+.seg button{border-radius:12px;box-shadow:none;background:transparent;color:var(--mu);padding:8px 4px}
+.seg button.on{background:var(--p);color:#fff;box-shadow:0 4px 12px -4px color-mix(in srgb,var(--p) 80%,transparent)}
+.bar{height:9px;border-radius:9px;background:linear-gradient(90deg,var(--p),color-mix(in srgb,var(--p) 55%,#a855f7));opacity:1}
+.badge{padding:3px 11px;font-weight:600}
+.tag{background:var(--tint);border:0;font-weight:600;padding:3px 10px}
+.dd{border-radius:9px;border:0;background:var(--tint);width:27px;height:27px}
+.dd.on{background:var(--ok)}
+.imp{border-left:0;box-shadow:var(--sh),inset 4px 0 0 var(--warn)}
+.ovd{border-left:0;box-shadow:var(--sh),inset 4px 0 0 var(--bad)}
+.sheet{backdrop-filter:blur(3px);background:#0a0f1c66}
+.sheet>div{border-radius:28px 28px 0 0;padding:22px 16px 18px;background:var(--bg);box-shadow:0 -14px 40px -10px rgba(0,0,0,.35);animation:sl .28s ease both}
+.sheet>div::before{content:'';display:block;width:42px;height:5px;border-radius:5px;background:color-mix(in srgb,var(--tx) 18%,transparent);margin:-10px auto 14px}
+@keyframes sl{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+table{border-collapse:separate;border-spacing:0}
+th{font-size:.74rem;color:var(--mu);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+th,td{border-bottom:1px solid color-mix(in srgb,var(--tx) 7%,transparent);padding:9px 5px}
+tr:last-child td{border-bottom:0}
+.toast{bottom:104px;border-radius:16px;padding:11px 18px;background:#111827ee;backdrop-filter:blur(6px);box-shadow:0 10px 30px -8px #000a}
+.cal{gap:4px}
+.cd{border-radius:13px;padding:8px 0 4px;font-weight:600}
+.cd.tdy{border:0;box-shadow:inset 0 0 0 2px var(--p)}
+.cd.sel{background:linear-gradient(135deg,var(--p),color-mix(in srgb,var(--p) 55%,var(--p2,#7c3aed)));box-shadow:0 6px 14px -4px color-mix(in srgb,var(--p) 75%,transparent)}
+.th{border-radius:14px;box-shadow:0 4px 12px -4px #0005}
+#lock{background:linear-gradient(160deg,var(--p),color-mix(in srgb,var(--p) 50%,var(--p2,#7c3aed)))}
+.pad button{background:#ffffff2a;backdrop-filter:blur(8px);box-shadow:none;border-radius:50%;width:72px;height:72px;font-weight:500}
+.dots i{border-width:2.5px}
+.sw{box-shadow:0 4px 10px -3px #0004}
+.lg i{border-radius:5px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="lock" hidden></div>
+<header><div><h1>☁️ Sky Task <span style="font-size:.5em;opacity:.7">v20</span></h1><small id="hd"></small></div><div id="hr"></div></header>
+<main id="main"></main>
+<nav id="nav"></nav>
+<div id="modal"></div>
+<script>
+// ---------- storage ----------
+const KEY='skytask_v1';
+let mem=null;
+function load(){try{const r=localStorage.getItem(KEY);if(r)return JSON.parse(r)}catch(e){}return mem}
+function save(){const s=JSON.stringify(S);mem=JSON.parse(s);try{pushWidget()}catch(e){}try{localStorage.setItem(KEY,s)}catch(e){if(!window._qw){window._qw=1;toast('சேமிப்பிடம் நிரம்பியது – Backup எடுக்கவும் / படங்களைக் குறைக்கவும்')}}}
+const DEF={hnote:{},tasks:[],diary:[],tx:[],cats:{exp:['உணவு','போக்குவரத்து','வீடு/வாடகை','மின்சாரம்/பில்','மருத்துவம்','கல்வி','பொழுதுபோக்கு','ஷாப்பிங்','மற்றவை'],inc:['சம்பளம்','வியாபாரம்','பரிசு','வட்டி','மற்றவை']},
+ set:{theme:'#2563eb',dark:false,font:16,cur:'INR',lang:'ta'},pin:null,cred:null,habits:[],hlog:{},hval:{},rem:[],shop:[],buy:[]};
+let S=Object.assign({},DEF,load()||{});
+S.set=Object.assign({},DEF.set,S.set||{});
+const CUR={INR:['₹','en-IN'],USD:['$','en-US'],EUR:['€','de-DE'],GBP:['£','en-GB'],AED:['AED ','en-US'],SGD:['S$','en-SG'],MYR:['RM ','en-MY'],LKR:['Rs ','en-LK'],AUD:['A$','en-AU'],CAD:['C$','en-CA'],JPY:['¥','ja-JP'],SAR:['SAR ','en-US'],QAR:['QAR ','en-US'],KWD:['KWD ','en-US']};
+const TASKCAT='பணி (Task)';
+// ---------- helpers ----------
+const $=s=>document.querySelector(s);
+const escv=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MK='\u2063';
+const esc=s=>MK+escv(s)+MK;
+const pad2=n=>String(n).padStart(2,'0');
+const fmt=d=>d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
+const parse=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const today=()=>fmt(new Date());
+const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return fmt(d)};
+const WD=['ஞாயிறு','திங்கள்','செவ்வாய்','புதன்','வியாழன்','வெள்ளி','சனி'];
+const MO=['ஜனவரி','பிப்ரவரி','மார்ச்','ஏப்ரல்','மே','ஜூன்','ஜூலை','ஆகஸ்ட்','செப்டம்பர்','அக்டோபர்','நவம்பர்','டிசம்பர்'];
+const WDe=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],MOe=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const lang=()=>S.set.lang||'ta';
+const wdn=i=>lang()==='en'?WDe[i]:WD[i],mon=i=>lang()==='en'?MOe[i]:MO[i];
+const nice=s=>{const d=parse(s);return d.getDate()+' '+mon(d.getMonth())+' '+d.getFullYear()+', '+wdn(d.getDay())};
+const money=n=>{const[c,l]=CUR[S.set.cur]||CUR.INR;n=+n||0;return (n<0?'-':'')+c+Math.abs(n).toLocaleString(l,{maximumFractionDigits:2})};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const ST={done:['முடிந்தது','b-done'],part:['முடியவில்லை (Incomplete)','b-part'],none:['தொடங்கவில்லை','b-none']};
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=xlStr(m);document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
+function nextNo(d){const n=S.tasks.filter(t=>t.date===d).length+1;return 'T'+d.replace(/-/g,'')+'-'+pad2(n)}
+// ---------- i18n ----------
+const DICT={"முடியவில்லை (Incomplete)": "Incomplete", "முடிந்தது": "Done", "தொடங்கவில்லை": "Not started", "இன்றைக்கு": "Go to today", "இன்று": "Today", "டைரி": "Diary", "பணிகள்": "Tasks", "கணக்கு": "Accounts", "அமைப்பு": "Settings", "வணக்கம்!": "Hello!", "இன்றைய பணிகள்": "Today's tasks", "மொத்தம்": "Total", "நிலுவை": "Pending", "தொடர்ந்தது": "Carried over", "பணிகள் பார்": "View tasks", "நாளைய பணி சேர்": "Add tomorrow's task", "இன்றைய கணக்கு": "Today's accounts", "வரவு": "Income", "செலவு": "Expense", "இன்றைய டைரி": "Today's diary", "குறிப்பு எழுது": "Write a note", "திருத்து": "Edit", "அழி": "Delete", "இந்த நாளுக்கு குறிப்பு இல்லை.": "No notes for this day.", "குறிப்பை திருத்து": "Edit note", "புதிய டைரி குறிப்பு": "New diary note", "தேதி": "Date", "நேரம்": "Time", "தலைப்பு": "Title", "இன்றைய நிகழ்வுகள் / குறிப்புகள்": "Events / notes of the day", "மனநிலை": "Mood", "முக்கிய குறிப்பு": "Important note", "குறிப்பை எழுதவும்": "Please write a note", "தோராய மதிப்பு": "Estimated cost", "தோராய பண மதிப்பு": "Estimated cost", "உண்மைச் செலவு": "Actual cost", "தொடர்ச்சி:": "Continued from:", "மாற்றப்பட்டது:": "Moved to:", "பொருட்கள்": "Materials", "மனித வளம்": "Manpower", "காரணம்": "Reason", "முடியவில்லை": "Not done", "நாளைக்கு": "Tomorrow", "இந்த நாளுக்கு பணி இல்லை. + அழுத்தி சேர்க்கவும்.": "No tasks for this day. Tap + to add one.", "பணியைத் திருத்து": "Edit task", "புதிய பணி": "New task", "பணி எண்": "Task No.", "பணியின் தலைப்பு": "Task title", "பணியின் விவரம்": "Task details", "தேவையான பொருட்கள்": "Materials needed", "தேவையான மனித வளம்": "Manpower needed", "நிலை": "Status", "காரணம் (முடியவில்லை / தொடங்கவில்லை எனில்)": "Reason (if not done / not started)", "தலைப்பு தேவை": "Title is required", "முடியாததற்கான காரணம்": "Reason for not completing", "முடிக்காத பணி அடுத்த நாள் பணியுடன் தானாக இணையும்.": "Unfinished tasks are added to the next day automatically.", "அடுத்த நாளுக்கு இணைக்கப்பட்டது": "Added to the next day", "நாள் வாரியாக": "By day", "நாள்": "Day", "பதிவு இல்லை": "No entries", "மாத வாரியாக": "By month", "மாதம்": "Month", "ஆண்டு": "Year", "வாரம்": "Week", "செலவு – Category வாரியாக": "Expenses by category", "செலவு பதிவு இல்லை": "No expenses", "பதிவுகள்": "Entries", "அனைத்து Category": "All categories", "வரவு + செலவு": "Income + Expense", "செலவு மட்டும்": "Expense only", "வரவு மட்டும்": "Income only", "Filter மொத்தம்": "Filter total", "பதிவைத் திருத்து": "Edit entry", "புதிய பதிவு": "New entry", "தொகை உள்ளிடவும்": "Enter an amount", "தொகை": "Amount", "குறிப்பு": "Note", "மீதம்": "Balance", "தோற்றம்": "Appearance", "நிறத் தீம்": "Colour theme", "எழுத்தின் அளவு": "Font size", "பணக் குறியீடு": "Currency", "இயல்பு": "default", "Category சேர்": "Add category", "புதிய category": "New category", "சேர்க்கப்பட்டது": "Added", "சேர்": "Add", "பாதுகாப்பு இல்லாமல் செயலி திறக்கும்.": "The app will open without protection.", "பாதுகாப்பு": "Security", "PIN மாற்று": "Change PIN", "PIN அமை": "Set PIN", "கைரேகை மீண்டும் பதிவு": "Re-register fingerprint", "கைரேகை / Face ID இயக்கு": "Enable fingerprint / Face ID", "PIN நீக்கு": "Remove PIN", "பக்கம் மறைந்தால் தானாக பூட்டிக்கொள்ளும்.": "Locks automatically when the page is hidden.", "தரவு இந்த சாதனத்தின் browser-இல் சேமிக்கப்படும். Backup எடுத்து வைக்கவும்.": "Data is stored on this device. Please keep a backup.", "Backup நகலெடு": "Copy backup", "இதை நகலெடுத்து பாதுகாப்பான இடத்தில் சேமிக்கவும்.": "Copy this and keep it somewhere safe.", "நகலெடுக்கப்பட்டது": "Copied", "தேர்ந்தெடுத்து நகலெடுக்கவும்": "Select and copy manually", "நகலெடு": "Copy", "மூடு": "Close", "Backup உரையை ஒட்டவும். தற்போதைய தரவு மாற்றப்படும்.": "Paste the backup text. Current data will be replaced.", "மீட்டெடுக்கப்பட்டது": "Restored", "மீட்டெடு": "Restore", "தவறான Backup": "Invalid backup", "அழிக்கவா?": "Delete?", "இதை மீட்க முடியாது.": "This cannot be undone.", "ஆம், அழி": "Yes, delete", "வேண்டாம்": "Cancel", "சேமி": "Save", "ரத்து": "Cancel", "முதலில் அமைப்பில் PIN அமைக்கவும்": "Set a PIN in Settings first", "PIN உள்ளிடவும்": "Enter PIN", "புதிய 4 இலக்க PIN": "New 4-digit PIN", "தவறான PIN, மீண்டும் முயற்சிக்கவும்": "Wrong PIN, try again", "PIN-ஐ உறுதிப்படுத்தவும்": "Confirm PIN", "PIN அமைக்கப்பட்டது": "PIN set", "பொருந்தவில்லை. புதிய PIN உள்ளிடவும்": "Did not match. Enter a new PIN", "PIN நீக்கவா?": "Remove PIN?", "நீக்கு": "Remove", "கைரேகை இயக்கப்பட்டது": "Fingerprint enabled", "இந்த சூழலில் கைரேகை ஆதரவில்லை. PIN பயன்படுத்தவும்.": "Fingerprint is not supported here. Use PIN.", "மொழி / Language": "Language", "பழக்கம்": "Habits", "பழக்கங்கள்": "Habits", "நினைவூட்டல்கள்": "Reminders", "முடிந்த நினைவூட்டல்கள்": "Completed reminders", "நினைவூட்டல்கள் இல்லை. + அழுத்திச் சேர்க்கவும்.": "No reminders. Tap + to add one.", "இன்னும் பழக்கங்கள் இல்லை. + அழுத்திச் சேர்க்கவும் (யோகா, தியானம், நடைப்பயிற்சி...).": "No habits yet. Tap + to add one (yoga, meditation, walking...).", "இன்னும் பழக்கங்கள் இல்லை.": "No habits yet.", "இன்றைய பழக்கங்கள்": "Today's habits", "இன்றைய பழக்கம்": "Today's habit", "+ புதிய பழக்கம்": "+ New habit", "புதிய பழக்கம்": "New habit", "பழக்கத்தைத் திருத்து": "Edit habit", "பழக்கத்தின் பெயர்": "Habit name", "ஐகான்": "Icon", "எந்த நாட்கள்": "Which days", "நினைவூட்டும் நேரம் (விருப்பம்)": "Reminder time (optional)", "பெயர் தேவை": "Name is required", "குறைந்தது ஒரு நாளைத் தேர்ந்தெடுக்கவும்": "Select at least one day", "இன்று திட்டமில்லை": "Not scheduled today", "செய்தேன்": "Mark done", "நாள் தொடர்": "day streak", "தேடு": "Search", "சொல்லைத் தட்டச்சு செய்யவும் அல்லது ஒரு tag-ஐத் தொடவும்.": "Type a word or tap a tag.", "முடிவுகள் இல்லை": "No results", "குறிச்சொற்கள் (Tags)": "Tags", "புதிய நினைவூட்டல்": "New reminder", "நினைவூட்டலைத் திருத்து": "Edit reminder", "மீண்டும் வரும் முறை": "Repeat", "முன்னறிவிப்பு": "Notify before", "மீண்டும் இல்லை": "Does not repeat", "தினமும்": "Daily", "வாரந்தோறும்": "Weekly", "மாதந்தோறும்": "Monthly", "ஆண்டுதோறும்": "Yearly", "அதே நாளில்": "On the day", "1 நாள் முன்": "1 day before", "3 நாள் முன்": "3 days before", "வாடகை": "Rent", "EMI / கடன்": "EMI / Loan", "காப்பீடு": "Insurance", "மருத்துவம்": "Medical", "மற்றவை": "Others", "காலதாமதம்": "Overdue", "செலுத்தினேன்": "Paid", "செலவாகக் கணக்கில் சேர்": "Add to expenses", "அடுத்த தேதிக்கு நினைவூட்டல் தானாக மாறும்.": "The reminder will move to the next date automatically.", "செலவில் சேர்க்கப்பட்டது": "Added to expenses", "அனைத்தும்": "View all", "இந்த phone-இல் கைரேகை / Face பதிவு செய்யப்படவில்லை. Phone Settings-இல் முதலில் பதிவு செய்யவும்.": "No fingerprint / Face is enrolled on this phone. Enrol one in the phone Settings first.", "கைரேகை சரிபார்ப்பு தோல்வி": "Fingerprint verification failed", "Backup தோல்வி": "Backup failed", "Google Drive-க்கு Backup": "Backup to Google Drive", "கோப்பிலிருந்து மீட்டெடு": "Restore from file", "Backup அழுத்தியதும் வரும் பட்டியலில் Google Drive-ஐத் தேர்ந்தெடுக்கவும். மீட்டெடுக்க, Drive-இல் உள்ள கோப்பைத் தேர்ந்தெடுக்கவும்.": "After tapping Backup, choose Google Drive from the list. To restore, pick the file from Drive.", "அறிவிப்பு": "Notifications", "நினைவூட்டல்கள், பழக்கங்கள் ஆகியவற்றுக்கான அறிவிப்புகள் APK ஆப்பில் மட்டும் வரும்.": "Notifications for reminders and habits work only in the APK app.", "அறிவிப்பைச் சோதி": "Test notification", "அறிவிப்பு APK ஆப்பில் மட்டும் வேலை செய்யும்": "Notifications work only in the APK app", "அறிவிப்பு அனுமதி தேவை": "Notification permission needed", "அறிவிப்பு 10 வினாடியில் வரும்": "Notification in 10 seconds", "ஷாப்பிங்": "Shopping", "போனின் இயல்பு ஒலி": "Phone default sound", "மணி": "Bell", "சைம்": "Chime", "பீப்": "Beep", "இசை": "Melody", "அதிர்வு மட்டும்": "Vibrate only", "அறிவிப்பு ஒலி": "Notification tone", "கேட்டுப்பார்": "Preview", "புதிய பட்டியல்": "New list", "பட்டியலைத் திருத்து": "Edit list", "பட்டியலின் பெயர்": "List name", "பட்டியலின் பெயர் தேவை": "List name is required", "இன்னும் பட்டியல்கள் இல்லை. + அழுத்திச் சேர்க்கவும் (மளிகை, காய்கறி...).": "No lists yet. Tap + to add one (groceries, vegetables...).", "பொருட்கள் வாங்கியது": "items bought", "பட்டியல்கள்": "Lists", "மதிப்பீடு": "Estimate", "வாங்கியது": "Bought", "இன்னும் வாங்க": "Still to buy", "பொருளின் பெயர்": "Item name", "பொருளின் பெயரை உள்ளிடவும்": "Enter the item name", "விலை (ஒன்றுக்கு)": "Rate (each)", "உண்மை விலை (ஒன்றுக்கு)": "Actual rate (each)", "எண்ணிக்கை": "Qty", "அலகு": "Unit", "+ பொருள் சேர்": "+ Add item", "பொருளைத் திருத்து": "Edit item", "பீஸ்": "pcs", "கிலோ": "kg", "கிராம்": "g", "லிட்டர்": "L", "பாக்கெட்": "pkt", "டஜன்": "dozen", "வாங்கியதைச் செலவாகச் சேர்": "Add bought items to expenses", "பட்டியலைப் பகிர்": "Share list", "வாங்கியதை நீக்கு": "Clear bought items", "வாங்கிய பொருட்கள் எதுவும் இல்லை": "No bought items to add", "மொத்தத் தொகை": "Total amount", "ஒலியை ஒவ்வொரு நினைவூட்டல் / பழக்கத்திலும் தேர்வு செய்யலாம். உங்கள் சொந்த ரிங்டோன்: Phone Settings → Apps → Sky Task → Notifications → \"Sky Task - Phone default\" → Sound.": "You can pick a tone for each reminder / habit. For your own ringtone: Phone Settings → Apps → Sky Task → Notifications → \"Sky Task - Phone default\" → Sound.", "📊 பதிவு": "📊 Log", "📊 அளவீடுகளைப் பதிவு செய்": "📊 Log measures", "அளவீடுகள் (விருப்பம்)": "Measures (optional)", "இலக்கு": "Goal", "இந்த வாரம்": "This week", "இந்த மாதம்": "This month", "📷 படங்கள் (விருப்பம்)": "📷 Photos (optional)", "அதிகபட்சம் 6 படங்கள்": "Maximum 6 photos", "👁 தனியுரிமை": "👁 Privacy", "தொகைகளை மறை (இயல்பாக)": "Hide amounts by default", "தொகைகள் மறைந்திருக்கும்; 👁 தொட்டால் மட்டும் தெரியும்.": "Amounts stay hidden until you tap 👁.", "📊 வரவு / செலவு வரைபடம்": "📊 Income / expense chart", "🥧 Category வரைபடம்": "🥧 Category chart", "சேமிப்பிடம் நிரம்பியது – Backup எடுக்கவும் / படங்களைக் குறைக்கவும்": "Storage full – take a backup / use fewer photos", "நாள் (நாள்/மாதம்)": "Day", "📅 நாட்காட்டி": "📅 Calendar", "• புள்ளி": "• Bullet", "H உப தலைப்பு": "H Subheading", "☐ பட்டியல்": "☐ Checklist", "◆ வடிவம்": "◆ Shapes", "✏️ வரை": "✏️ Sketch", "குறிப்பு (விருப்பம்)": "Note (optional)", "📥 பழைய பட்டியலில் இருந்து சேர்": "📥 Add from an old list", "பழைய பட்டியலில் இருந்து நகலெடு (விருப்பம்)": "Copy items from an old list (optional)", "புதிதாகத் தொடங்கு": "Start empty", "எல்லாம் தேர்": "Select all", "விலையையும் நகலெடு": "Copy prices too", "பொருட்கள் சேர்க்கப்பட்டன": "items added", "வேறு பட்டியல்கள் இல்லை": "No other lists", "🌈 பிரிவு வாரியாக நிறம்": "🌈 Colour by section", "🎯 ஒரே நிறம்": "🎯 Single colour", "சொந்த நிறம்": "Custom colour", "⭐ முக்கியமான பணி (முடிந்தால் டைரியில் தானாகச் சேரும்)": "⭐ Important task (auto-added to diary when done)", "டைரியில் சேர்க்கப்பட்டது": "Added to diary", "குறிப்பு உள்ள நாள்": "Day with notes", "படம்": "Photo", "இன்று வாங்க": "Buy today", "இன்று வாங்க வேண்டிய அளவு": "Quantity to buy today", "இன்று வாங்க சேர்க்கப்பட்டது": "Added to today's buy list", "📚 என் பட்டியல்கள் – பொருளைத் தேர்ந்தெடுத்து 🧺 தொடவும்": "📚 My lists – tap 🧺 on an item to add it to today's buy list", "🧺 சேர்": "🧺 Add", "எண்ணிக்கை உள்ளிடவும்": "Enter a quantity", "பொருட்கள் உள்ளன": "items", "📜 இன்றைய பழமொழி": "📜 Proverb of the day", "மற்றவை": "Others", "✅ டிக் செய்தால் இன்றைய செலவில் தானாகச் சேரும்": "✅ Ticked items are added to today's expenses automatically", "இன்று வாங்க எதுவும் இல்லை. உங்கள் பட்டியலில் 🧺 + தொடவும்.": "Nothing to buy today. Tap 🧺 + in your lists.", "🔍 தேடு": "🔍 Search", "📦 காய்கறி / மளிகை / வீட்டுப் பொருட்கள் பெயர்களைச் சேர்": "📦 Add vegetable / grocery / household item names", "தொகை இல்லாமல் விட்டால் செலவில் சேராது.": "If left empty, it will not be added to expenses.", "✔ வாங்கினேன்": "✔ Bought", "🌐 மொழிபெயர்": "🌐 Translate", "🌐 மொழிபெயர்ப்பு (Google Translate)": "🌐 Translation (Google Translate)", "எந்த மொழிக்கு": "Translate to", "மூல உரை": "Source text", "முடிவு": "Result", "↺ மாற்று": "↺ Replace", "⤵ கீழே சேர்": "⤵ Append", "Google-ல் திற": "Open in Google", "மொழிபெயர்க்க உரை இல்லை": "No text to translate", "மொழிபெயர்ப்பு தோல்வி – இணையம் தேவை": "Translation failed – internet needed", "⏰ நேரம் (விருப்பம் – அறிவிப்பு வரும்)": "⏰ Time (optional – you will get a notification)", "எதுவும் கேட்கவில்லை": "Nothing heard", "மைக் இந்த சூழலில் இல்லை": "Mic not available here"};
+const CATEN={"உணவு": "Food", "போக்குவரத்து": "Transport", "வீடு/வாடகை": "Home/Rent", "மின்சாரம்/பில்": "Electricity/Bills", "மருத்துவம்": "Medical", "கல்வி": "Education", "பொழுதுபோக்கு": "Entertainment", "ஷாப்பிங்": "Shopping", "மற்றவை": "Others", "சம்பளம்": "Salary", "வியாபாரம்": "Business", "பரிசு": "Gift", "வட்டி": "Interest", "பணி (Task)": "Task"};
+const DK=Object.keys(DICT).sort((a,b)=>b.length-a.length);
+function tr(p){if(lang()!=='en')return p;for(const a of DK){if(p.includes(a))p=p.split(a).join(DICT[a])}return p}
+function xlStr(s){return String(s).split(MK).map((p,i)=>i%2?p:tr(p)).join('')}
+function xl(root){if(!root)return;
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),ns=[];while(w.nextNode())ns.push(w.currentNode);
+  ns.forEach(n=>{const pn=n.parentNode.nodeName;if(pn==='TEXTAREA'||pn==='SCRIPT'||pn==='STYLE')return;n.nodeValue=xlStr(n.nodeValue)});
+  root.querySelectorAll('[placeholder]').forEach(e=>e.placeholder=xlStr(e.placeholder));}
+const cn=c=>esc(lang()==='en'&&CATEN[c]?CATEN[c]:c);
+function setLang(l){S.set.lang=l;save();render()}
+function toggleLang(){setLang(lang()==='en'?'ta':'en')}
+// ---------- carry over ----------
+function carry(){
+  const t=today();let again=true,ch=false,guard=0;
+  while(again&&guard++<4000){again=false;
+    for(const k of S.tasks.slice()){
+      if(k.status!=='done'&&!k.carried&&k.date<t){moveNext(k);again=true;ch=true}
+    }}
+  if(ch)save();return ch;
+}
+function moveNext(k){
+  const nd=addDays(k.date,1);
+  S.tasks.push({id:uid(),no:nextNo(nd),date:nd,title:k.title,details:k.details,mat:k.mat,ppl:k.ppl,est:k.est,actual:'',status:'none',reason:'',from:k.no,tags:k.tags||[]});
+  k.carried=nd;
+}
+// ---------- theme ----------
+const SECC={today:['#2563eb','#7c3aed'],diary:['#f59e0b','#ef4444'],tasks:['#16a34a','#0ea5e9'],habits:['#f97316','#e11d48'],shop:['#ec4899','#8b5cf6'],money:['#0d9488','#2563eb'],set:['#6366f1','#a855f7']};
+function applyTheme(){
+  document.documentElement.style.fontSize=S.set.font+'px';
+  const sc=(S.set.sec!==false&&typeof view!=='undefined'&&SECC[view])?SECC[view]:[S.set.theme,'#7c3aed'];
+  document.documentElement.style.setProperty('--p',sc[0]);document.documentElement.style.setProperty('--p2',sc[1]);
+  document.body.classList.toggle('dark',!!S.set.dark);
+}
+// ---------- state ----------
+let view='today',cur=today(),mp='day',manchor=today(),mf='all',mt='all';
+const NAV=[['today','🏠','இன்று'],['diary','📔','டைரி'],['tasks','✅','பணிகள்'],['habits','🔥','பழக்கம்'],['shop','🛒','ஷாப்பிங்'],['money','💰','கணக்கு'],['set','⚙️','அமைப்பு']];
+function go(v){view=v;render()}
+function render(){
+  applyTheme();
+  $('#nav').innerHTML=NAV.map(n=>`<button class="${view===n[0]?'on':''}" onclick="go('${n[0]}')"><span>${n[1]}</span>${n[2]}</button>`).join('');
+  $('#hd').textContent=nice(today());
+  $('#hr').innerHTML='<button class="sm" style="background:#ffffff33" onclick="openSearch()">🔍</button> <button class="sm" style="background:#ffffff33" onclick="toggleLang()">'+(lang()==='en'?'தமிழ்':'EN')+'</button> <button class="sm" style="background:#ffffff33" onclick="lockNow()">🔒</button>';
+  ({today:vToday,diary:vDiary,tasks:vTasks,habits:vHabits,shop:vShop,money:vMoney,set:vSet})[view]();
+  xl($('#main'));xl($('#nav'));xl($('#hr'));document.documentElement.lang=lang()==='en'?'en':'ta';
+}
+function dayNav(fn){return `<div class="card row sp"><button class="ghost sm" onclick="${fn}(-1)">◀</button><div style="text-align:center"><b>${nice(cur)}</b>${cur===today()?'<div class="mu">இன்று</div>':`<div><button class="sm ghost" onclick="${fn}(0)">இன்றைக்கு</button></div>`}</div><button class="ghost sm" onclick="${fn}(1)">▶</button></div>`}
+function shiftDay(n){cur=n===0?today():addDays(cur,n);calM=null;render()}
+// ---------- money calc ----------
+function allTx(){
+  const a=S.tx.map(x=>({...x,src:'tx'}));
+  S.tasks.forEach(k=>{if(+k.actual>0)a.push({id:k.id,type:'exp',amt:+k.actual,cat:TASKCAT,date:k.date,note:k.no+' '+k.title,src:'task'})});
+  return a;
+}
+function range(p,a){
+  if(p==='day')return[a,a];
+  if(p==='week'){const d=parse(a);const off=(d.getDay()+6)%7;const s=addDays(a,-off);return[s,addDays(s,6)]}
+  const d=parse(a);
+  if(p==='month')return[fmt(new Date(d.getFullYear(),d.getMonth(),1)),fmt(new Date(d.getFullYear(),d.getMonth()+1,0))];
+  return[d.getFullYear()+'-01-01',d.getFullYear()+'-12-31'];
+}
+const sumBy=(l,t)=>l.filter(x=>x.type===t).reduce((s,x)=>s+(+x.amt||0),0);
+
+// ---------- privacy ----------
+let showAmt=false;
+const hid=()=>S.set.hideAmt!==false&&!showAmt;
+const mk=n=>hid()?((CUR[S.set.cur]||CUR.INR)[0]+'••••'):money(n);
+const eye=()=>`<button class="sm ghost" style="width:auto" onclick="showAmt=!showAmt;render()">${hid()?'👁':'🙈'}</button>`;
+// ---------- charts ----------
+const PAL=['#2563eb','#e11d48','#16a34a','#ea580c','#9333ea','#0ea5e9','#ca8a04','#0d9488','#db2777','#475569'];
+function pieSvg(ent){
+  const tot=ent.reduce((q,e)=>q+e[1],0);if(!tot)return '';
+  let a0=-Math.PI/2,p='';
+  ent.forEach((e,i)=>{const fr=e[1]/tot,c=PAL[i%PAL.length];
+    if(fr>=0.9999){p+=`<circle cx="70" cy="70" r="62" fill="${c}"/>`;return}
+    const a1=a0+fr*2*Math.PI,x0=70+62*Math.cos(a0),y0=70+62*Math.sin(a0),x1=70+62*Math.cos(a1),y1=70+62*Math.sin(a1);
+    p+=`<path d="M70 70 L${x0.toFixed(2)} ${y0.toFixed(2)} A62 62 0 ${fr>.5?1:0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)} Z" fill="${c}"/>`;a0=a1});
+  return `<svg viewBox="0 0 140 140" style="width:170px;height:170px;display:block;margin:6px auto">${p}<circle cx="70" cy="70" r="34" fill="var(--card)"/></svg>`;
+}
+function trendSvg(l,a,b){
+  const pts=[];
+  if(mp==='year'){for(let m=0;m<12;m++){const q=l.filter(x=>parse(x.date).getMonth()===m);pts.push([m+1,sumBy(q,'inc'),sumBy(q,'exp')])}}
+  else if(mp==='week'||mp==='month'){for(let d=a;d<=b;d=addDays(d,1)){const q=l.filter(x=>x.date===d);pts.push([parse(d).getDate(),sumBy(q,'inc'),sumBy(q,'exp')])}}
+  else return '';
+  const W=340,H=120,n=pts.length,bw=W/n,mx=Math.max(1,...pts.map(q=>Math.max(q[1],q[2]))),step=Math.ceil(n/12);
+  let g='';
+  pts.forEach((q,i)=>{const x=i*bw,w=Math.max(1,bw*.38),h1=q[1]/mx*H,h2=q[2]/mx*H;
+    g+=`<rect x="${(x+bw*.08).toFixed(1)}" y="${(H-h1).toFixed(1)}" width="${w.toFixed(1)}" height="${h1.toFixed(1)}" fill="var(--ok)" rx="1"/><rect x="${(x+bw*.08+w).toFixed(1)}" y="${(H-h2).toFixed(1)}" width="${w.toFixed(1)}" height="${h2.toFixed(1)}" fill="var(--bad)" rx="1"/>`;
+    if(i%step===0)g+=`<text x="${(x+bw/2).toFixed(1)}" y="${H+13}" font-size="9" text-anchor="middle" fill="currentColor" opacity=".6">${q[0]}</text>`});
+  return `<svg viewBox="0 0 ${W} ${H+16}" style="width:100%">${g}<line x1="0" y1="${H}" x2="${W}" y2="${H}" stroke="currentColor" opacity=".2"/></svg><div class="mu"><span class="inc">■</span> ${lang()==='en'?'Income':'வரவு'} &nbsp; <span class="exp">■</span> ${lang()==='en'?'Expense':'செலவு'}</div>`;
+}
+let cm='exp';
+// ---------- habit measures ----------
+const MET={min:['நிமிடம்','min',10],cnt:['முறை','times',1],ltr:['லிட்டர்','L',.25],hrs:['மணி','h',.5],pg:['பக்கங்கள்','pages',10],km:['கி.மீ','km',.5],kc:['கலோரி','kcal',50]};
+const MP={'🧘':['min'],'🕉️':['min'],'🚶':['min','km'],'🏃':['min','km','kc'],'🏋️':['min','kc'],'💧':['cnt','ltr'],'📖':['pg','min'],'🛌':['cnt','hrs']};
+const ml=k=>MET[k][lang()==='en'?1:0];
+const nf=n=>+(+n).toFixed(2);
+const hv=(h,d,k)=>(((S.hval||{})[d]||{})[h.id]||{})[k]||0;
+function hsum(h,a,b,k){let t=0;for(let d=a;d<=b;d=addDays(d,1))t+=hv(h,d,k);return t}
+function hmLine(h,d){
+  const ms=h.m||[],nt=((S.hnote||{})[d]||{})[h.id],nh=nt?`<div class="rt" style="margin:6px 0">${rt(nt)}</div>`:'';
+  if(!ms.length)return nh;
+  const[wa,wb]=range('week',d),[ma,mb]=range('month',d);
+  const td=ms.map(k=>{const v=hv(h,d,k),g=(h.goals||{})[k];return `<b>${nf(v)}</b> ${ml(k)}${g?` / ${nf(g)}`:''}`}).join(' · ');
+  const wk=ms.map(k=>nf(hsum(h,wa,wb,k))+' '+ml(k)).join(' · ');
+  const mo=ms.map(k=>nf(hsum(h,ma,mb,k))+' '+ml(k)).join(' · ');
+  return `<div style="margin:6px 0">${td}</div><div class="mu">இந்த வாரம்: ${wk}</div><div class="mu">இந்த மாதம்: ${mo}</div>${nh}`;
+}
+function habLog(id,d){
+  const h=S.habits.find(x=>x.id===id);if(!h)return;h.m=h.m||[];
+  sheet(`<h2>📊 அளவீடுகளைப் பதிவு செய்</h2><div class="mu">${esc(h.icon)} ${esc(h.name)} · ${nice(d)}</div>
+  ${h.m.map(k=>`<label>${ml(k)}${(h.goals||{})[k]?' ('+(lang()==='en'?'Goal':'இலக்கு')+' '+nf(h.goals[k])+')':''}</label><div class="row"><input type="number" step="any" inputmode="decimal" id="hm_${k}" value="${hv(h,d,k)||''}" style="flex:1"><button class="ghost sm" style="width:auto" onclick="hmAdd('${k}',${MET[k][2]})">+${MET[k][2]}</button><button class="ghost sm" style="width:auto" onclick="hmAdd('${k}',-${MET[k][2]})">−</button></div>`).join('')}
+  <label>குறிப்பு (விருப்பம்)</label>${rtb('hn_t',false)}<textarea id="hn_t" rows="6" oninput="grow(this)" style="min-height:160px">${escv(((S.hnote||{})[d]||{})[h.id]||'')}</textarea>
+  ${btns()}`,()=>{
+    S.hnote=S.hnote||{};S.hnote[d]=S.hnote[d]||{};const nt=$('#hn_t').value.trim();if(nt)S.hnote[d][h.id]=nt;else delete S.hnote[d][h.id];
+    const o={};h.m.forEach(k=>{const v=+($('#hm_'+k).value)||0;if(v>0)o[k]=v});
+    S.hval=S.hval||{};S.hval[d]=S.hval[d]||{};
+    if(Object.keys(o).length){S.hval[d][h.id]=o;const a=S.hlog[d]=S.hlog[d]||[];if(!a.includes(h.id))a.push(h.id)}else delete S.hval[d][h.id];
+    save();
+  });
+}
+function hmAdd(k,st){const e=$('#hm_'+k);e.value=Math.max(0,nf((+e.value||0)+st))}
+function pickHab(ic,nm){$('#f_icon').value=ic;$('#f_name').value=nm;const m=MP[ic]||[];document.querySelectorAll('.f_m').forEach(x=>x.checked=m.includes(x.value))}
+function addImgs(inp){
+  const fs=[...inp.files];inp.value='';
+  fs.forEach(f=>{
+    if((window._imgs||[]).length>=6){toast('அதிகபட்சம் 6 படங்கள்');return}
+    const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{
+      if((window._imgs||[]).length>=6)return;
+      const sc=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);
+      c.getContext('2d').drawImage(im,0,0,c.width,c.height);window._imgs.push(c.toDataURL('image/jpeg',.7));drawImgs()};im.src=r.result};r.readAsDataURL(f)});
+}
+function drawImgs(){const e=$('#f_imgs');if(!e)return;e.innerHTML=(window._imgs||[]).map((u,i)=>`<span class="iw"><img class="th" src="${u}" style="cursor:default"><b onclick="rmImg(${i})">✕</b></span>`).join('')}
+function rmImg(i){window._imgs.splice(i,1);drawImgs()}
+function viewImg(id,i){const d=S.diary.find(x=>x.id===id);if(!d||!d.imgs)return;sheet(`<img src="${d.imgs[i]}" style="width:100%;border-radius:10px"><div class="row" style="margin-top:10px"><button class="ghost grow" onclick="closeSheet()">மூடு</button></div>`)}
+
+// ---------- rich notes ----------
+function rt(t){return (t||'').split('\n').map(l=>{
+  if(/^## /.test(l))return `<div class="sh">${esc(l.slice(3))}</div>`;
+  if(/^[•\-] /.test(l))return `<div class="bl"><i>•</i><span>${esc(l.slice(2))}</span></div>`;
+  if(/^[☐☑] /.test(l))return `<div class="bl"><i>${l[0]}</i><span>${esc(l.slice(2))}</span></div>`;
+  return l.trim()?`<div>${esc(l)}</div>`:'<div style="height:.6em"></div>'}).join('')}
+const SHP=['●','○','■','□','▲','▼','◆','◇','★','☆','♥','✔','✖','➜','➤','☀','☁','🌙','⭐','📌','❗','❓','🎂','🎁','💰','🏠'];
+function rtb(id,sk){return `<div class="tb"><button class="ghost sm" onclick="rtLine('${id}','• ')">• புள்ளி</button><button class="ghost sm" onclick="rtLine('${id}','## ')">H உப தலைப்பு</button><button class="ghost sm" onclick="rtLine('${id}','☐ ')">☐ பட்டியல்</button><button class="ghost sm" onclick="document.getElementById('shp_${id}').hidden=!document.getElementById('shp_${id}').hidden">◆ வடிவம்</button>${sk?'<button class="ghost sm" onclick="skOpen()">✏️ வரை</button>':''}</div><div class="shp" id="shp_${id}" hidden>${SHP.map(c=>`<button onclick="rtIns('${id}','${c} ')">${c}</button>`).join('')}</div>`}
+function rtLine(id,pre){
+  const e=document.getElementById(id),v=e.value,st=e.selectionStart,en=e.selectionEnd;
+  const ls=v.lastIndexOf('\n',st-1)+1;let le=v.indexOf('\n',en);if(le<0)le=v.length;
+  const ln=v.slice(ls,le).split('\n'),all=ln.every(x=>x.startsWith(pre));
+  const out=ln.map(x=>{const b=x.replace(/^(• |## |☐ |☑ )/,'');return all?b:pre+b}).join('\n');
+  e.value=v.slice(0,ls)+out+v.slice(le);e.focus();e.selectionStart=e.selectionEnd=ls+out.length;
+}
+function rtIns(id,ch){const e=document.getElementById(id),p=e.selectionStart;e.value=e.value.slice(0,p)+ch+e.value.slice(e.selectionEnd);e.focus();e.selectionStart=e.selectionEnd=p+ch.length}
+const TLG=[['en','English'],['ta','தமிழ்'],['hi','हिन्दी'],['te','తెలుగు'],['ml','മലയാളം'],['kn','ಕನ್ನಡ']];
+async function gtr(txt,tl){
+  const chunks=[];let cur='';txt.split('\n').forEach(l=>{if((cur+l).length>1200&&cur){chunks.push(cur);cur=''}cur+=l+'\n'});if(cur)chunks.push(cur);
+  let out='';
+  for(const c of chunks){
+    const url='https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl='+tl+'&dt=t&q='+encodeURIComponent(c.replace(/\n$/,''));
+    let data;
+    const C=window.Capacitor;
+    if(C&&typeof C.nativePromise==='function'){
+      try{const r=await Promise.race([C.nativePromise('CapacitorHttp','get',{url,headers:{}}),new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),12000))]);data=r&&r.data}catch(e){data=undefined}
+    }
+    if(data===undefined){
+      const r=await Promise.race([fetch(url),new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),12000))]);data=await r.json();
+    }
+    if(typeof data==='string')data=JSON.parse(data);
+    out+=data[0].map(x=>x[0]).join('')+'\n';
+  }
+  return out.replace(/\n$/,'');
+}
+function trOpen(id,txtDirect){
+  const el=id&&document.getElementById(id);let selA=0,selB=0,txt=txtDirect||'';
+  if(el){selA=el.selectionStart;selB=el.selectionEnd;txt=selB>selA?el.value.slice(selA,selB):el.value;if(selB<=selA){selA=0;selB=el.value.length}}
+  if(!txt.trim()){toast('மொழிபெயர்க்க உரை இல்லை');return}
+  const o=document.createElement('div');o.id='trp';o.style.cssText='position:fixed;inset:0;z-index:80;background:#0009;display:flex;align-items:flex-end;justify-content:center';
+  o.innerHTML=`<div style="background:var(--bg);color:var(--tx);width:100%;max-width:760px;max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:18px">
+   <h2>🌐 மொழிபெயர்ப்பு (Google Translate)</h2>
+   <label>எந்த மொழிக்கு</label><select id="tr_l">${TLG.map(l=>`<option value="${l[0]}" ${l[0]==='en'?'selected':''}>${l[1]}</option>`).join('')}</select>
+   <label>மூல உரை</label><textarea id="tr_s" style="min-height:90px" readonly>${escv(txt)}</textarea>
+   <button style="width:100%;margin:10px 0" id="tr_go">🌐 மொழிபெயர்</button>
+   <label>முடிவு</label><textarea id="tr_o" style="min-height:120px" placeholder="..."></textarea>
+   <div class="row" style="margin-top:10px;flex-wrap:wrap">${el?'<button id="tr_rep">↺ மாற்று</button><button class="ghost" id="tr_app">⤵ கீழே சேர்</button>':''}<button class="ghost" id="tr_cp">நகலெடு</button><button class="ghost" id="tr_gt">Google-ல் திற</button><button class="ghost" onclick="document.getElementById('trp').remove()">மூடு</button></div></div>`;
+  document.body.appendChild(o);xl(o);
+  const g=id=>o.querySelector('#'+id);
+  g('tr_go').onclick=async()=>{
+    const tl=g('tr_l').value;g('tr_o').value='…';
+    try{g('tr_o').value=await gtr(txt,tl)||''; if(!g('tr_o').value)throw 0;
+    }catch(e){g('tr_o').value='';toast('மொழிபெயர்ப்பு தோல்வி – இணையம் தேவை / Google-ல் திற')}
+  };
+  g('tr_cp').onclick=()=>{const t=g('tr_o');t.select();try{navigator.clipboard.writeText(t.value);toast('நகலெடுக்கப்பட்டது')}catch(e){}};
+  g('tr_gt').onclick=()=>window.open('https://translate.google.com/?sl=auto&tl='+g('tr_l').value+'&text='+encodeURIComponent(txt)+'&op=translate','_blank');
+  if(el){
+    g('tr_rep').onclick=()=>{const v=g('tr_o').value;if(!v)return;el.value=el.value.slice(0,selA)+v+el.value.slice(selB);if(el.id==='f_text')grow(el);o.remove()};
+    g('tr_app').onclick=()=>{const v=g('tr_o').value;if(!v)return;el.value=el.value.replace(/\s*$/,'')+'\n\n'+v;if(el.id==='f_text')grow(el);o.remove()};
+  }
+}
+function skOpen(){
+  if((window._imgs||[]).length>=6){toast('அதிகபட்சம் 6 படங்கள்');return}
+  const W=Math.min(innerWidth-40,680),H=Math.round(Math.min(innerHeight*.52,480)),R=2;
+  const TL=[['pen','✏️'],['line','╱'],['rect','▭'],['circ','◯'],['arrow','➜'],['era','🧽']],CL=['#111827','#dc2626','#2563eb','#16a34a','#f59e0b','#9333ea'];
+  const o=document.createElement('div');o.id='skp';
+  o.innerHTML=`<div class="skb"><div class="row" style="gap:6px">${TL.map(t=>`<button class="tl ${t[0]==='pen'?'on':''}" data-t="${t[0]}">${t[1]}</button>`).join('')}<button class="tl" data-w="1">━</button></div>
+   <div class="row" style="gap:8px">${CL.map((c,i)=>`<button class="sw ${i?'':'on'}" data-c="${c}" style="background:${c}"></button>`).join('')}</div>
+   <canvas id="skv" style="width:${W}px;height:${H}px" width="${W*R}" height="${H*R}"></canvas>
+   <div class="row"><button class="tl" id="sku">↩</button><button class="tl" id="skx">🗑</button><button class="grow" id="sks">சேமி</button><button class="ghost" id="skq">ரத்து</button></div></div>`;
+  document.body.appendChild(o);xl(o);
+  const cv=o.querySelector('#skv'),c=cv.getContext('2d');c.scale(R,R);c.fillStyle='#fff';c.fillRect(0,0,W,H);c.lineCap='round';c.lineJoin='round';
+  let tool='pen',col=CL[0],wd=3,dr=false,sx=0,sy=0,snap=null,px=0,py=0;const hist=[];
+  const pos=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+  const shape=(t,x0,y0,x1,y1)=>{c.beginPath();
+    if(t==='line'||t==='arrow'){c.moveTo(x0,y0);c.lineTo(x1,y1);if(t==='arrow'){const a=Math.atan2(y1-y0,x1-x0),h=10+wd*2;c.moveTo(x1,y1);c.lineTo(x1-h*Math.cos(a-.45),y1-h*Math.sin(a-.45));c.moveTo(x1,y1);c.lineTo(x1-h*Math.cos(a+.45),y1-h*Math.sin(a+.45))}}
+    else if(t==='rect')c.rect(x0,y0,x1-x0,y1-y0);else if(t==='circ')c.ellipse((x0+x1)/2,(y0+y1)/2,Math.abs(x1-x0)/2,Math.abs(y1-y0)/2,0,0,7);
+    c.stroke()};
+  cv.onpointerdown=e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);dr=true;[sx,sy]=pos(e);px=sx;py=sy;
+    hist.push(c.getImageData(0,0,cv.width,cv.height));if(hist.length>20)hist.shift();
+    snap=hist[hist.length-1];c.strokeStyle=tool==='era'?'#fff':col;c.lineWidth=tool==='era'?22:wd;
+    if(tool==='pen'||tool==='era'){c.beginPath();c.moveTo(sx,sy);c.lineTo(sx+.01,sy+.01);c.stroke()}};
+  cv.onpointermove=e=>{if(!dr)return;const[x,y]=pos(e);
+    if(tool==='pen'||tool==='era'){c.beginPath();c.moveTo(px,py);c.lineTo(x,y);c.stroke();px=x;py=y}
+    else{c.putImageData(snap,0,0);shape(tool,sx,sy,x,y)}};
+  cv.onpointerup=cv.onpointercancel=()=>{dr=false};
+  o.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tool=b.dataset.t;o.querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('on',x===b))});
+  o.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{col=b.dataset.c;if(tool==='era'){tool='pen';o.querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('on',x.dataset.t==='pen'))}o.querySelectorAll('[data-c]').forEach(x=>x.classList.toggle('on',x===b))});
+  o.querySelector('[data-w]').onclick=function(){wd=wd===3?7:wd===7?1.5:3;this.textContent=wd>=7?'▬':wd<2?'─':'━'};
+  o.querySelector('#sku').onclick=()=>{const h=hist.pop();if(h)c.putImageData(h,0,0)};
+  o.querySelector('#skx').onclick=()=>{hist.push(c.getImageData(0,0,cv.width,cv.height));c.fillStyle='#fff';c.fillRect(0,0,W,H)};
+  o.querySelector('#skq').onclick=()=>o.remove();
+  o.querySelector('#sks').onclick=()=>{window._imgs.push(cv.toDataURL('image/jpeg',.75));drawImgs();o.remove()};
+}
+// ---------- home screen widget ----------
+function widgetData(){
+  const t=today(),en=lang()==='en',days=[...Array(7)].map((_,i)=>addDays(t,i)),tasks={},diary={},spent={},month={};
+  const tx=allTx();
+  days.forEach(d=>{
+    tasks[d]=S.tasks.filter(k=>k.date===d&&k.status!=='done').sort((a,b)=>(a.time||'99:99')>(b.time||'99:99')?1:-1).slice(0,12).map(k=>(k.time?k.time+' ':'')+k.title);
+    diary[d]=S.diary.filter(x=>x.date===d).length;
+    spent[d]=tx.filter(x=>x.date===d&&x.type==='exp').reduce((a,x)=>a+(+x.amt||0),0);
+  });
+  const d0=parse(t),m0=t.slice(0,7),n=new Date(d0.getFullYear(),d0.getMonth()+1,1),m1=n.getFullYear()+'-'+pad2(n.getMonth()+1);
+  [m0,m1].forEach(m=>{month[m]={e:tx.filter(x=>x.type==='exp'&&String(x.date).startsWith(m)).reduce((a,x)=>a+(+x.amt||0),0),i:tx.filter(x=>x.type==='inc'&&String(x.date).startsWith(m)).reduce((a,x)=>a+(+x.amt||0),0)}});
+  const rem=S.rem.filter(r=>!r.done&&r.date>=t).sort((a,b)=>a.date>b.date?1:-1).slice(0,6).map(r=>({d:r.date,t:r.title,tm:r.time||''}));
+  const bg={};S.buy.filter(i=>!i.done).forEach(i=>{const k=i.src||(en?'Others':'மற்றவை');bg[k]=(bg[k]||0)+1});
+  const buy=Object.keys(bg).map(k=>({n:k,c:bg[k]}));
+  const lab=en?{buy:'Buy today',noBuy:'Nothing to buy ✔',tasks:'Tasks',noTask:'No tasks today ✔',spent:'Spent',month:'Month',income:'Income',diary:'Diary',noRem:'No reminders'}:{buy:'இன்று வாங்க',noBuy:'வாங்க எதுவும் இல்லை ✔',tasks:'இன்றைய பணிகள்',noTask:'இன்று பணிகள் இல்லை ✔',spent:'செலவு',month:'மாதம்',income:'வரவு',diary:'டைரி',noRem:'நினைவூட்டல் இல்லை'};
+  return {tasks,diary,spent,month,rem,buy,lab,hide:S.set.hideAmt!==false,cur:(CUR[S.set.cur]||CUR.INR)[0],loc:en?'en':'ta'};
+}
+let _wt=null;
+function pushWidget(){
+  if(!CAP())return;clearTimeout(_wt);
+  _wt=setTimeout(()=>{try{plug('SkyWidget').update({data:JSON.stringify(widgetData())}).catch(()=>{})}catch(e){}},900);
+}
+// ---------- voice task ----------
+const TNUM={'ஒன்று':1,'ஒன்னு':1,'இரண்டு':2,'ரெண்டு':2,'மூன்று':3,'மூணு':3,'நான்கு':4,'நாலு':4,'ஐந்து':5,'அஞ்சு':5,'ஆறு':6,'ஏழு':7,'எட்டு':8,'ஒன்பது':9,'ஒம்பது':9,'பத்து':10,'பதினொன்று':11,'பதினொண்ணு':11,'பன்னிரண்டு':12,'பன்னிரெண்டு':12,'one':1,'two':2,'three':3,'four':4,'five':5,'six':6,'seven':7,'eight':8,'nine':9,'ten':10,'eleven':11,'twelve':12};
+const TMON=[['ஜனவரி','january','jan'],['பிப்ரவரி','february','feb'],['மார்ச்','march','mar'],['ஏப்ரல்','april','apr'],['மே','may'],['ஜூன்','june','jun'],['ஜூலை','july','jul'],['ஆகஸ்ட்','august','aug'],['செப்டம்பர்','september','sep'],['அக்டோபர்','october','oct'],['நவம்பர்','november','nov'],['டிசம்பர்','december','dec']];
+const TDAY=[['ஞாயிறு','sunday'],['திங்கள்','monday'],['செவ்வாய்','tuesday'],['புதன்','wednesday'],['வியாழன்','thursday'],['வெள்ளி','friday'],['சனி','saturday']];
+function parseVoice(text,base){
+  base=base||new Date();let t=' '+String(text||'').toLowerCase().replace(/[,.!?।]/g,' ')+' ';const orig=t;
+  const cut=re=>{const m=t.match(re);if(m)t=t.replace(m[0],' ');return m};
+  // words -> digits for numbers (longest first)
+  Object.keys(TNUM).sort((a,b)=>b.length-a.length).forEach(w=>{t=t.split(w).join(' '+TNUM[w]+' ')});
+  const d=new Date(base.getFullYear(),base.getMonth(),base.getDate());let date=null,time=null,m;
+  if(cut(/நாளை\s*மறுநாள்|நாளைக்கு\s*மறுநாள்|day after tomorrow/))date=2;
+  else if(cut(/நாளைக்கு|நாளைய|நாளை|tomorrow/))date=1;
+  else if(cut(/இன்றைக்கு|இன்னைக்கு|இன்று|today/))date=0;
+  else if(cut(/மறுநாள்/))date=2;
+  let dd=new Date(d);
+  if(date!==null)dd.setDate(dd.getDate()+date);
+  else{
+    // month + day
+    let mi=-1;TMON.forEach((names,i)=>{if(mi<0&&names.some(n=>t.includes(n)))mi=i});
+    m=t.match(/(\d{1,2})\s*(?:ஆம்|ம்)?\s*(?:தேதி|ந்தேதி|th|st|nd|rd)?/);
+    if(mi>=0){
+      const mm=t.match(new RegExp('(\\d{1,2})\\s*(?:ஆம்)?\\s*(?:தேதி)?\\s*'+TMON[mi].join('|')))||t.match(new RegExp('(?:'+TMON[mi].join('|')+')\\s*(?:மாதம்)?\\s*(\\d{1,2})'));
+      if(mm){dd=new Date(d.getFullYear(),mi,+mm[1]);if(dd<d)dd.setFullYear(dd.getFullYear()+1);date=1;t=t.replace(mm[0],' ');TMON[mi].forEach(n=>{t=t.replace(n,' ')});t=t.replace('மாதம்',' ')}
+    }
+    if(date===null){
+      const dm=t.match(/(\d{1,2})\s*(?:ஆம்\s*)?(?:தேதி|ந்தேதி)/);
+      if(dm){dd=new Date(d.getFullYear(),d.getMonth(),+dm[1]);if(dd<d)dd.setMonth(dd.getMonth()+1);date=1;t=t.replace(dm[0],' ')}
+    }
+    if(date===null){
+      for(let i=0;i<7&&date===null;i++){
+        if(TDAY[i].some(n=>t.includes(n))){let diff=(i-d.getDay()+7)%7;if(diff===0)diff=7;dd=new Date(d);dd.setDate(d.getDate()+diff);date=1;
+          TDAY[i].forEach(n=>{t=t.replace(n+'க்கிழமை',' ').replace(n+'கிழமை',' ').replace(n,' ')});t=t.replace(/வரும்|next/g,' ')}
+      }
+    }
+  }
+  // time
+  let per=null;
+  if(/அதிகாலை/.test(t))per='dawn';else if(/காலை|காலையில்|morning|\bam\b|a\.m/.test(t))per='am';else if(/மதியம்|பிற்பகல்|noon|afternoon/.test(t))per='noon';else if(/மாலை|evening|\bpm\b|p\.m/.test(t))per='eve';else if(/இரவு|night/.test(t))per='night';
+  const half=/(\d{1,2})\s*(?:அரை)\s*மணி/.exec(t);
+  let h=null,mi2=0;
+  m=t.match(/(\d{1,2})\s*[:.]\s*(\d{2})/)||null;
+  if(m){h=+m[1];mi2=+m[2];t=t.replace(m[0],' ')}
+  else if((m=t.match(/(\d{1,2})\s*மணி(?:க்கு|யளவில்|க்)?\s*(?:(\d{1,2})\s*நிமிடம்?)?/))){h=+m[1];mi2=m[2]?+m[2]:0;t=t.replace(m[0],' ')}
+  else if((m=t.match(/(\d{1,2})\s*(am|pm|a\.m\.?|p\.m\.?)/))){h=+m[1];per=/p/.test(m[2])?'eve':'am';t=t.replace(m[0],' ')}
+  else if((m=t.match(/(\d{1,2})\s*(?:மணிக்கு|மணி)/))){h=+m[1];t=t.replace(m[0],' ')}
+  if(/அரை\s*மணி|ஐந்தரை|half past/.test(orig)&&h!==null&&mi2===0&&half)mi2=30;
+  if(h!==null){
+    if(per==='am'||per==='dawn'){if(h===12)h=0}
+    else if(per==='noon'){if(h<12&&h<=6)h+=12}
+    else if(per==='eve'){if(h<12)h+=12}
+    else if(per==='night'){if(h===12)h=0;else if(h>=6&&h<12)h+=12}
+    else{if(h>=1&&h<=6)h+=12}
+    if(h<24&&mi2<60)time=pad2(h)+':'+pad2(mi2)
+  }
+  // title cleanup
+  t=t.replace(/அதிகாலை|காலையில்|காலை|மதியம்|பிற்பகல்|மாலையில்|மாலை|இரவில்|இரவு|morning|afternoon|evening|night|\bat\b|o'clock|மணிக்கு|மணி|நிமிடம்|நிமிடத்திற்கு|தேதி|ஆம்/g,' ');
+  t=t.replace(/\b(task|add|set|reminder|remind me to|please|new)\b|பணி\s*சேர்|டாஸ்க்|டாஸ்க|பணி|சேர்த்து|சேர்|போடு|வை|எனக்கு|ஒரு|என்று|என|நினைவூட்டு|நினைவூட்டல்/g,' ');
+  const title=t.replace(/\s+/g,' ').replace(/^\s*(?:க்கு|கு)\s+/,'').trim();
+  const fin=n=>n.getFullYear()+'-'+pad2(n.getMonth()+1)+'-'+pad2(n.getDate());
+  return {title:title||String(text||'').trim(),date:date!==null?fin(dd):null,time};
+}
+async function voiceTask(){
+  let txt='';
+  try{
+    if(CAP()){
+      const SR=plug('SpeechRecognition');
+      try{const p=await SR.checkPermissions();if(!p||(p.speechRecognition!=='granted'))throw 0}catch(e){try{await SR.requestPermissions()}catch(e2){try{await SR.requestPermission()}catch(e3){}}}
+      const r=await SR.start({language:S.set.vlang||'ta-IN',maxResults:3,prompt:(S.set.vlang==='en-IN')?'Say your task':'பணியைச் சொல்லுங்கள்',partialResults:false,popup:true});
+      txt=(r&&r.matches&&r.matches[0])||'';
+    }else{
+      const W=window.SpeechRecognition||window.webkitSpeechRecognition;if(!W){toast('மைக் இந்த சூழலில் இல்லை');return}
+      txt=await new Promise((res,rej)=>{const q=new W();q.lang=S.set.vlang||'ta-IN';q.onresult=e=>res(e.results[0][0].transcript);q.onerror=e=>rej(e.error);q.onend=()=>res('');q.start()});
+    }
+  }catch(e){const m=String(e&&(e.message||e));if(!/cancel|abort|no-speech|5|7/i.test(m))toast('மைக் தோல்வி: '+m.slice(0,60));if(!txt)return}
+  if(!txt){toast('எதுவும் கேட்கவில்லை');return}
+  const r=parseVoice(txt);
+  taskForm(null,r.date||cur,{title:r.title,date:r.date||cur,time:r.time||'',heard:txt});
+}
+// ---------- TODAY ----------
+const PROV=[
+['எறும்பு ஊரக் கல்லும் தேயும்.','Even a stone wears away by the steady crawl of ants – perseverance wins.'],
+['ஒற்றுமையே பலம்.','Unity is strength.'],
+['கற்றது கைமண் அளவு, கல்லாதது உலகளவு.','What you have learned is a handful of earth; what you have not is the size of the world.'],
+['காலம் பொன் போன்றது.','Time is as precious as gold.'],
+['சிறு துளி பெருவெள்ளம்.','Little drops make a flood.'],
+['முயற்சி திருவினை ஆக்கும்.','Effort brings success.'],
+['ஆறுவது சினம்.','Let anger cool down.'],
+['ஊக்கமது கைவிடேல்.','Never give up your enthusiasm.'],
+['ஓதுவது ஒழியேல்.','Never stop learning.'],
+['தாயிற் சிறந்த கோயிலுமில்லை.','There is no temple greater than a mother.'],
+['தந்தை சொல் மிக்க மந்திரம் இல்லை.','There is no mantra greater than a father\'s word.'],
+['தன் கையே தனக்கு உதவி.','Your own hand is your best help.'],
+['பொறுத்தார் பூமி ஆள்வார்.','The patient shall rule the earth.'],
+['அளவுக்கு மிஞ்சினால் அமிர்தமும் நஞ்சு.','Even nectar becomes poison in excess.'],
+['இளமையில் கல்.','Learn while you are young.'],
+['ஐந்தில் வளையாதது ஐம்பதில் வளையாது.','What does not bend at five will not bend at fifty.'],
+['நிறைகுடம் தளும்பாது.','A full pot does not spill – the wise are humble.'],
+['ஆனைக்கும் அடி சறுக்கும்.','Even an elephant can slip.'],
+['உப்பில்லாப் பண்டம் குப்பையிலே.','Food without salt belongs in the dustbin.'],
+['கெடுவான் கேடு நினைப்பான்.','He who is about to be ruined thinks of harm.'],
+['மரம் வைத்தவன் தண்ணீர் ஊற்றுவான்.','He who plants the tree will water it.'],
+['கூடி வாழ்ந்தால் கோடி நன்மை.','Living together brings a million benefits.'],
+['விளையும் பயிர் முளையிலே தெரியும்.','A thriving crop shows in its sprout.'],
+['சுத்தம் சோறு போடும்.','Cleanliness puts food on the table.'],
+['நொறுங்கத் தின்றால் நூறு வயது.','Chew well and live a hundred years.'],
+['தை பிறந்தால் வழி பிறக்கும்.','When Thai is born, a way is born.'],
+['ஒரு கல்லில் இரு மாங்காய்.','Two mangoes with one stone.'],
+['பணம் பத்தும் செய்யும்.','Money can do ten things.'],
+['ஆடத் தெரியாதவள் மேடை கோணல் என்றாளாம்.','The one who cannot dance says the stage is crooked.'],
+['நீரின்றி அமையாது உலகு.','The world cannot exist without water.'],
+['அடியாத மாடு படியாது.','An ox that is never struck will not be tamed – discipline matters.'],
+['ஊருடன் ஒத்து வாழ்.','Live in harmony with your community.'],
+['இல்லறமே நல்லறம்.','Family life is the noblest virtue.'],
+['உழைப்பே உயர்வு.','Hard work is the way up.'],
+['அன்பே சிவம்.','Love itself is God.'],
+['அகத்தின் அழகு முகத்தில் தெரியும்.','The beauty of the heart shows on the face.'],
+['சோம்பல் வறுமையின் தாய்.','Laziness is the mother of poverty.'],
+['பழகப் பழகப் பாலும் புளிக்கும்.','With too much familiarity, even milk turns sour.'],
+['கண் கெட்ட பின் சூரிய நமஸ்காரம்.','Saluting the sun after losing your sight – too late.'],
+['பிள்ளையார் பிடிக்கக் குரங்காய் முடிந்தது.','Aiming to mould a Pillayar, it ended up a monkey – careless work spoils.'],
+['சொல்லாமல் செய்வார் பெரியோர்.','The great act without boasting.'],
+['நிழலின் அருமை வெயிலில் தெரியும்.','The value of shade is known in the sun.']
+];
+function proverb(t){const d=parse(t),n=Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(d.getFullYear(),0,0))/864e5);return PROV[(n+d.getFullYear())%PROV.length]}
+function vToday(){
+  const t=today();
+  const tk=S.tasks.filter(k=>k.date===t),done=tk.filter(k=>k.status==='done').length;
+  const tx=allTx().filter(x=>x.date===t);
+  const dr=S.diary.filter(d=>d.date===t);
+  const nx=addDays(t,1),nt=S.tasks.filter(k=>k.date===nx).length;
+  $('#main').innerHTML=`
+  <div class="card pv"><div class="mu">📜 ${lang()==='en'?'Proverb of the day':'இன்றைய பழமொழி'} · ${nice(t)}</div>${(()=>{const p=proverb(t);return lang()==='en'?`<h2 style="margin:8px 0 0">“${p[1]}”</h2>`:`<h2 style="margin:8px 0 4px;line-height:1.5">“${p[0]}”</h2><div class="mu">${p[1]}</div>`})()}</div>
+  <div class="card"><h2>இன்றைய பணிகள்</h2>
+   <div class="row"><div class="stat"><b>${tk.length}</b>மொத்தம்</div><div class="stat"><b class="inc">${done}</b>முடிந்தது</div><div class="stat"><b class="exp">${tk.length-done}</b>நிலுவை</div></div>
+   ${tk.filter(k=>k.status!=='done').slice(0,5).map(k=>`<div class="mu" style="margin-top:6px">• ${esc(k.title)} ${k.from?'<span class="badge b-part">தொடர்ந்தது</span>':''}</div>`).join('')}
+   <div class="row" style="margin-top:10px"><button onclick="cur='${t}';go('tasks')">பணிகள் பார்</button><button class="ghost" onclick="taskForm(null,'${nx}')">நாளைய பணி சேர் (${nt})</button><button class="ghost" onclick="voiceTask()">🎤</button></div></div>
+  <div class="card"><div class="row sp"><h2>இன்றைய கணக்கு</h2>${eye()}</div>
+   <div class="row"><div class="stat"><b class="inc">${mk(sumBy(tx,'inc'))}</b>வரவு</div><div class="stat"><b class="exp">${mk(sumBy(tx,'exp'))}</b>செலவு</div></div>
+   <div class="row" style="margin-top:10px"><button onclick="txForm(null,'exp')">+ செலவு</button><button class="ghost" onclick="txForm(null,'inc')">+ வரவு</button></div></div>
+  ${remCard()}${habCard()}
+  <div class="card"><h2>இன்றைய டைரி (${dr.length})</h2>${dr.slice(-2).map(d=>`<div class="mu">${d.mood||''} ${esc(d.text.slice(0,90))}</div>`).join('')}
+   <button style="margin-top:8px" onclick="diaryForm()">+ குறிப்பு எழுது</button></div>`;
+}
+
+// ---------- diary calendar ----------
+let calOpen=true,calM=null;
+function calShift(n){const d=parse(calM||cur);d.setMonth(d.getMonth()+n,1);calM=fmt(d);render()}
+function calPick(ds){cur=ds;calM=null;render()}
+function calCard(){
+  if(!calOpen)return `<div class="card row sp"><button class="ghost sm" style="width:auto" onclick="calOpen=true;render()">📅 நாட்காட்டி</button></div>`;
+  const base=parse(calM||cur),y=base.getFullYear(),m=base.getMonth();
+  const lead=new Date(y,m,1).getDay(),dim=new Date(y,m+1,0).getDate(),has={};
+  S.diary.forEach(d=>{const o=has[d.date]=has[d.date]||{imp:false};if(d.imp)o.imp=true});
+  let c='';for(let i=0;i<7;i++)c+=`<div class="ch">${wds(i)}</div>`;
+  for(let i=0;i<lead;i++)c+='<div></div>';
+  for(let d=1;d<=dim;d++){const ds=y+'-'+pad2(m+1)+'-'+pad2(d),h=has[ds];
+    c+=`<div class="cd ${ds===cur?'sel':''} ${ds===today()?'tdy':''}" onclick="calPick('${ds}')">${d}<span class="dot ${h?(h.imp?'imp':'on'):''}"></span></div>`}
+  return `<div class="card"><div class="row sp"><button class="ghost sm" onclick="calShift(-1)">◀</button><b>${mon(m)} ${y}</b><button class="ghost sm" onclick="calShift(1)">▶</button></div>
+   <div class="cal" style="margin-top:8px">${c}</div>
+   <div class="row sp" style="margin-top:8px"><span class="mu"><span style="color:var(--ok)">●</span> குறிப்பு உள்ள நாள் &nbsp; <span style="color:var(--warn)">●</span> முக்கிய குறிப்பு</span><button class="ghost sm" style="width:auto" onclick="calOpen=false;render()">▲</button></div></div>`;
+}
+// ---------- DIARY ----------
+function vDiary(){
+  const l=S.diary.filter(d=>d.date===cur).sort((a,b)=>a.time>b.time?1:-1);
+  $('#main').innerHTML=calCard()+dayNav('shiftDay')+(l.length?l.map(d=>`<div class="card ${d.imp?'imp':''}">
+   <div class="row sp"><b>${d.mood||'📝'} ${esc(d.title||'')} ${d.imp?'⭐':''}</b><span class="mu">${d.time||''}</span></div>
+   <div class="rt">${rt(d.text)}</div>${(d.imgs||[]).map((u,i)=>`<img class="th" src="${u}" onclick="viewImg('${d.id}',${i})">`).join('')}${chips(d.tags)}
+   <div class="row"><button class="ghost sm" onclick="diaryForm('${d.id}')">திருத்து</button><button class="red sm" onclick="delItem('diary','${d.id}')">அழி</button></div></div>`).join(''):'<div class="card mu">இந்த நாளுக்கு குறிப்பு இல்லை.</div>')
+   +'<button class="fab" onclick="diaryForm()">+</button>';
+}
+function grow(e){e.style.height='auto';e.style.height=Math.max(300,e.scrollHeight+8)+'px'}
+function diaryForm(id){
+  const d=S.diary.find(x=>x.id===id)||{date:cur,time:new Date().toTimeString().slice(0,5),mood:'🙂'};
+  window._imgs=[...(d.imgs||[])];
+  sheet(`<h2>${id?'குறிப்பை திருத்து':'புதிய டைரி குறிப்பு'}</h2>
+  <label>தேதி</label><input type="date" id="f_date" value="${d.date}">
+  <label>நேரம்</label><input type="time" id="f_time" value="${d.time||''}">
+  <label>தலைப்பு</label><input id="f_title" value="${escv(d.title||'')}">
+  <label>இன்றைய நிகழ்வுகள் / குறிப்புகள்</label>${rtb('f_text',true)}<textarea id="f_text" rows="12" oninput="grow(this)" style="min-height:300px;resize:vertical;line-height:1.6">${escv(d.text||'')}</textarea>
+  <label>மனநிலை</label><select id="f_mood">${['🙂','😄','😐','😟','😢','😡','😴'].map(m=>`<option ${m===d.mood?'selected':''}>${m}</option>`).join('')}</select>
+  <label>குறிச்சொற்கள் (Tags)</label><input id="f_tags" placeholder="#tag1 #tag2" value="${escv(tagStr(d.tags))}">
+  <label><input type="checkbox" id="f_imp" style="width:auto" ${d.imp?'checked':''}> ⭐ முக்கிய குறிப்பு</label>
+  <label>📷 படங்கள் (விருப்பம்)</label><input type="file" id="f_img" accept="image/*" multiple onchange="addImgs(this)"><div id="f_imgs"></div>
+  ${btns()}`,()=>{
+    const o={id:d.id||uid(),date:$('#f_date').value||cur,time:$('#f_time').value,title:$('#f_title').value.trim(),text:$('#f_text').value.trim(),mood:$('#f_mood').value,imp:$('#f_imp').checked,tags:parseTags($('#f_tags').value),imgs:window._imgs||[]};
+    if(!o.text&&!o.title&&!o.imgs.length){toast('குறிப்பை எழுதவும்');return false}
+    upsert('diary',o);cur=o.date;
+  });
+  drawImgs();setTimeout(()=>{const e=$('#f_text');if(e)grow(e)},60);
+}
+// ---------- TASKS ----------
+function vTasks(){
+  const l=S.tasks.filter(k=>k.date===cur);
+  const est=l.reduce((s,k)=>s+(+k.est||0),0),act=l.reduce((s,k)=>s+(+k.actual||0),0);
+  $('#main').innerHTML=dayNav('shiftDay')+
+  `<div class="card row"><div class="stat"><b>${money(est)}</b>தோராய மதிப்பு</div><div class="stat"><b>${money(act)}</b>உண்மைச் செலவு</div></div>`+
+  (l.length?l.map(k=>{const s=ST[k.status||'none'];return `<div class="card">
+   <div class="row sp"><b>${k.no}</b><span class="badge ${s[1]}">${s[0]}</span></div>
+   <div style="font-weight:700;margin:4px 0">${k.imp?'⭐ ':''}${k.time?'⏰ '+k.time+' · ':''}${esc(k.title)}</div>
+   ${k.from?`<div class="mu">↪ தொடர்ச்சி: ${k.from}</div>`:''}
+   ${k.details?`<div style="white-space:pre-wrap">${esc(k.details)}</div>`:''}${chips(k.tags)}
+   <table style="margin-top:6px">
+    ${k.mat?`<tr><td class="mu">பொருட்கள்</td><td>${esc(k.mat)}</td></tr>`:''}
+    ${k.ppl?`<tr><td class="mu">மனித வளம்</td><td>${esc(k.ppl)}</td></tr>`:''}
+    <tr><td class="mu">தோராய மதிப்பு</td><td>${money(k.est)}</td></tr>
+    <tr><td class="mu">உண்மைச் செலவு</td><td>${k.actual!==''&&k.actual!=null?money(k.actual):'-'}</td></tr>
+    ${k.reason?`<tr><td class="mu">காரணம்</td><td>${esc(k.reason)}</td></tr>`:''}
+   </table>
+   <div class="row" style="margin-top:8px">
+    <button class="sm" onclick="setStatus('${k.id}','done')">✔ முடிந்தது</button>
+    <button class="sm" style="background:var(--warn)" onclick="statusForm('${k.id}','part')">✖ முடியவில்லை</button>
+    <button class="sm ghost" onclick="setStatus('${k.id}','none')">தொடங்கவில்லை</button>
+    <button class="sm ghost" onclick="taskForm('${k.id}')">திருத்து</button>
+    ${k.status!=='done'&&!k.carried?`<button class="sm ghost" onclick="manualMove('${k.id}')">➡ நாளைக்கு</button>`:''}
+    ${k.carried?`<span class="mu">➡ மாற்றப்பட்டது: ${k.carried}</span>`:''}
+    <button class="sm red" onclick="delItem('tasks','${k.id}')">அழி</button></div></div>`}).join(''):'<div class="card mu">இந்த நாளுக்கு பணி இல்லை. + அழுத்தி சேர்க்கவும்.</div>')
+  +'<button class="fab" style="bottom:176px" onclick="voiceTask()">🎤</button><button class="fab" onclick="taskForm(null,cur)">+</button>';
+}
+
+function syncTaskDiary(k){
+  const id='td_'+k.id,ex=S.diary.find(d=>d.id===id),en=lang()==='en';
+  if(k.imp&&k.status==='done'){
+    if(!k.doneDate)k.doneDate=today();
+    const L=[(en?'Important task completed ✔':'முக்கியப் பணி முடிந்தது ✔')];
+    if(k.details)L.push('',k.details);
+    if(k.mat)L.push('• '+(en?'Materials: ':'பொருட்கள்: ')+k.mat);
+    if(k.ppl)L.push('• '+(en?'People: ':'மனித வளம்: ')+k.ppl);
+    if(k.actual!==''&&k.actual!=null)L.push('• '+(en?'Actual cost: ':'உண்மைச் செலவு: ')+money(k.actual));
+    const o={id,date:k.doneDate,time:ex?ex.time:new Date().toTimeString().slice(0,5),title:'✅ '+k.title,text:L.join('\n'),mood:'😄',imp:true,tags:[...(k.tags||[])],auto:true,imgs:[]};
+    if(!ex){S.diary.push(o);toast('டைரியில் சேர்க்கப்பட்டது')}else if(ex.auto)Object.assign(ex,o);
+  }else if(ex&&ex.auto){S.diary=S.diary.filter(d=>d.id!==id);k.doneDate=''}
+}
+function taskForm(id,date,pre){
+  const k=S.tasks.find(x=>x.id===id)||Object.assign({date:date||cur,status:'none'},pre||{});
+  const no=id?k.no:nextNo(k.date);
+  sheet(`<h2>${id?'பணியைத் திருத்து':'புதிய பணி'}</h2>${pre&&pre.heard?`<div class="mu" style="margin-bottom:6px">🎤 ${esc(pre.heard)}</div>`:''}
+  <div class="grid2"><div><label>பணி எண்</label><input value="${no}" disabled></div><div><label>தேதி</label><input type="date" id="f_date" value="${k.date}"></div></div>
+  <label>⏰ நேரம் (விருப்பம் – அறிவிப்பு வரும்)</label><input type="time" id="f_ttime" value="${k.time||''}">
+  <label>பணியின் தலைப்பு</label><input id="f_title" value="${escv(k.title||'')}">
+  <label>பணியின் விவரம்</label><textarea id="f_details">${escv(k.details||'')}</textarea>
+  <label>தேவையான பொருட்கள்</label><input id="f_mat" value="${escv(k.mat||'')}">
+  <label>தேவையான மனித வளம்</label><input id="f_ppl" value="${escv(k.ppl||'')}">
+  <div class="grid2"><div><label>தோராய பண மதிப்பு</label><input type="number" id="f_est" value="${k.est||''}"></div><div><label>உண்மைச் செலவு</label><input type="number" id="f_act" value="${k.actual||''}"></div></div>
+  <label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="f_imp" style="width:20px;height:20px" ${k.imp?'checked':''}> ⭐ முக்கியமான பணி (முடிந்தால் டைரியில் தானாகச் சேரும்)</label>
+  <label>நிலை</label><select id="f_st">${Object.keys(ST).map(s=>`<option value="${s}" ${k.status===s?'selected':''}>${ST[s][0]}</option>`).join('')}</select>
+  <label>காரணம் (முடியவில்லை / தொடங்கவில்லை எனில்)</label><input id="f_reason" value="${escv(k.reason||'')}">
+  <label>குறிச்சொற்கள் (Tags)</label><input id="f_tags" placeholder="#tag1 #tag2" value="${escv(tagStr(k.tags))}">
+  ${btns()}`,()=>{
+    const title=$('#f_title').value.trim();if(!title){toast('தலைப்பு தேவை');return false}
+    const date=$('#f_date').value||cur;
+    const o=Object.assign({},k,{id:k.id||uid(),date,no:(id&&date===k.date)?k.no:nextNo(date),title,time:$('#f_ttime').value,details:$('#f_details').value,mat:$('#f_mat').value,ppl:$('#f_ppl').value,est:$('#f_est').value,actual:$('#f_act').value,status:$('#f_st').value,reason:$('#f_reason').value,imp:$('#f_imp').checked,tags:parseTags($('#f_tags').value)});
+    syncTaskDiary(o);upsert('tasks',o);cur=date;syncNotifs();
+  });
+}
+function statusForm(id,st){
+  const k=S.tasks.find(x=>x.id===id);
+  sheet(`<h2>${esc(k.title)}</h2><label>முடியாததற்கான காரணம்</label><textarea id="f_reason">${escv(k.reason||'')}</textarea>
+  <div class="mu">முடிக்காத பணி அடுத்த நாள் பணியுடன் தானாக இணையும்.</div>${btns()}`,()=>{k.status=st;k.reason=$('#f_reason').value;syncTaskDiary(k);save();render()});
+}
+function setStatus(id,st){const k=S.tasks.find(x=>x.id===id);k.status=st;if(st==='done')k.reason='';syncTaskDiary(k);save();render();syncNotifs()}
+function manualMove(id){const k=S.tasks.find(x=>x.id===id);moveNext(k);save();toast('அடுத்த நாளுக்கு இணைக்கப்பட்டது');render()}
+// ---------- MONEY ----------
+function vMoney(){
+  const[a,b]=range(mp,manchor);
+  let l=allTx().filter(x=>x.date>=a&&x.date<=b);
+  const inc=sumBy(l,'inc'),ex=sumBy(l,'exp');
+  const cats=[...new Set([...S.cats.exp,...S.cats.inc,TASKCAT])];
+  let fl=l.filter(x=>(mf==='all'||x.cat===mf)&&(mt==='all'||x.type===mt)).sort((p,q)=>p.date<q.date?1:-1);
+  const byCat={};l.filter(x=>x.type==='exp').forEach(x=>byCat[x.cat]=(byCat[x.cat]||0)+(+x.amt));
+  const byC2={};l.filter(x=>x.type===cm).forEach(x=>byC2[x.cat]=(byC2[x.cat]||0)+(+x.amt));
+  const ent=Object.entries(byC2).sort((p,q)=>q[1]-p[1]),etot=ent.reduce((q,e)=>q+e[1],0),trend=trendSvg(l,a,b);
+  let daily='';
+  if(mp==='week'||mp==='month'){
+    const rows=[];for(let d=a;d<=b;d=addDays(d,1)){const q=l.filter(x=>x.date===d);if(q.length)rows.push(`<tr><td>${parse(d).getDate()} ${wdn(parse(d).getDay())}</td><td class="r inc">${mk(sumBy(q,'inc'))}</td><td class="r exp">${mk(sumBy(q,'exp'))}</td></tr>`)}
+    daily=`<div class="card"><h2>நாள் வாரியாக</h2><table><tr><th>நாள்</th><th class="r">வரவு</th><th class="r">செலவு</th></tr>${rows.join('')||'<tr><td colspan=3 class="mu">பதிவு இல்லை</td></tr>'}</table></div>`;
+  }
+  if(mp==='year'){
+    const rows=[];for(let m=0;m<12;m++){const q=l.filter(x=>parse(x.date).getMonth()===m);if(q.length)rows.push(`<tr><td>${mon(m)}</td><td class="r inc">${mk(sumBy(q,'inc'))}</td><td class="r exp">${mk(sumBy(q,'exp'))}</td></tr>`)}
+    daily=`<div class="card"><h2>மாத வாரியாக</h2><table><tr><th>மாதம்</th><th class="r">வரவு</th><th class="r">செலவு</th></tr>${rows.join('')||'<tr><td colspan=3 class="mu">பதிவு இல்லை</td></tr>'}</table></div>`;
+  }
+  const title={day:nice(a),week:a+' → '+b,month:mon(parse(a).getMonth())+' '+parse(a).getFullYear(),year:''+parse(a).getFullYear()}[mp];
+  $('#main').innerHTML=`<div style="text-align:right;margin-bottom:6px">${eye()}</div><div class="seg" style="margin-bottom:10px">${[['day','நாள்'],['week','வாரம்'],['month','மாதம்'],['year','ஆண்டு']].map(p=>`<button class="${mp===p[0]?'on':''}" onclick="mp='${p[0]}';render()">${p[1]}</button>`).join('')}</div>
+  <div class="card row sp"><button class="ghost sm" onclick="mShift(-1)">◀</button><b style="text-align:center">${title}</b><button class="ghost sm" onclick="mShift(1)">▶</button></div>
+  <div class="card row"><div class="stat"><b class="inc">${mk(inc)}</b>வரவு</div><div class="stat"><b class="exp">${mk(ex)}</b>செலவு</div><div class="stat"><b>${mk(inc-ex)}</b>மீதம்</div></div>
+  ${daily}
+  ${trend?`<div class="card"><h2>📊 வரவு / செலவு வரைபடம்</h2>${trend}</div>`:''}
+  <div class="card"><h2>🥧 Category வரைபடம்</h2><div class="seg" style="margin-bottom:6px"><button class="${cm==='exp'?'on':''}" onclick="cm='exp';render()">செலவு</button><button class="${cm==='inc'?'on':''}" onclick="cm='inc';render()">வரவு</button></div>
+   ${ent.length?pieSvg(ent)+ent.map((e,i)=>`<div class="lg"><i style="background:${PAL[i%PAL.length]}"></i><span style="flex:1">${cn(e[0])}</span><span class="mu">${(e[1]/etot*100).toFixed(1)}%</span><b>${mk(e[1])}</b></div>`).join(''):'<div class="mu">பதிவு இல்லை</div>'}</div>
+  <div class="card"><h2>பதிவுகள்</h2>
+   <div class="grid2"><select onchange="mf=this.value;render()"><option value="all">அனைத்து Category</option>${cats.map(c=>`<option value="${escv(c)}" ${mf===c?'selected':''}>${cn(c)}</option>`).join('')}</select>
+   <select onchange="mt=this.value;render()"><option value="all">வரவு + செலவு</option><option value="exp" ${mt==='exp'?'selected':''}>செலவு மட்டும்</option><option value="inc" ${mt==='inc'?'selected':''}>வரவு மட்டும்</option></select></div>
+   <div class="mu" style="margin:6px 0">Filter மொத்தம்: <b>${mk(sumBy(fl,'inc')-sumBy(fl,'exp'))}</b></div>
+   <table>${fl.map(x=>`<tr><td>${x.date.slice(5)}<div class="mu">${cn(x.cat)}</div></td><td>${esc(x.note||'')}${x.src==='task'?' <span class="mu">(Task)</span>':''}${chips(x.tags)}</td><td class="r ${x.type}">${x.type==='exp'?'-':'+'}${mk(x.amt)}</td><td>${x.src==='tx'?`<button class="sm ghost" onclick="txForm('${x.id}')">✎</button>`:''}</td></tr>`).join('')||'<tr><td class="mu">பதிவு இல்லை</td></tr>'}</table></div>
+  <button class="fab" onclick="txForm(null,'exp')">+</button>`;
+}
+function mShift(n){const d=parse(manchor);
+  if(mp==='day')d.setDate(d.getDate()+n);else if(mp==='week')d.setDate(d.getDate()+7*n);else if(mp==='month')d.setMonth(d.getMonth()+n,1);else d.setFullYear(d.getFullYear()+n,0,1);
+  manchor=fmt(d);render()}
+function txForm(id,type){
+  const x=S.tx.find(q=>q.id===id)||{type:type||'exp',date:mp==='day'?manchor:today()};
+  sheet(`<h2>${id?'பதிவைத் திருத்து':'புதிய பதிவு'}</h2>
+  <div class="seg"><button id="tE" class="${x.type==='exp'?'on':''}" onclick="tt('exp')">செலவு</button><button id="tI" class="${x.type==='inc'?'on':''}" onclick="tt('inc')">வரவு</button></div>
+  <input type="hidden" id="f_type" value="${x.type}">
+  <label>தேதி</label><input type="date" id="f_date" value="${x.date}">
+  <label>தொகை (${CUR[S.set.cur][0].trim()})</label><input type="number" id="f_amt" value="${x.amt||''}" inputmode="decimal">
+  <label>Category</label><select id="f_cat"></select>
+  <label>குறிப்பு</label><input id="f_note" value="${escv(x.note||'')}">
+  <label>குறிச்சொற்கள் (Tags)</label><input id="f_tags" placeholder="#tag1 #tag2" value="${escv(tagStr(x.tags))}">
+  ${id?`<button class="red sm" style="margin-top:10px" onclick="delItem('tx','${id}')">அழி</button>`:''}
+  ${btns()}`,()=>{
+    const amt=+$('#f_amt').value;if(!(amt>0)){toast('தொகை உள்ளிடவும்');return false}
+    const o={id:x.id||uid(),type:$('#f_type').value,date:$('#f_date').value||today(),amt,cat:$('#f_cat').value,note:$('#f_note').value,tags:parseTags($('#f_tags').value)};
+    upsert('tx',o);manchor=o.date;
+  });
+  window._cat=x.cat;fillCat();
+}
+function tt(t){$('#f_type').value=t;$('#tE').classList.toggle('on',t==='exp');$('#tI').classList.toggle('on',t==='inc');fillCat()}
+function fillCat(){const t=$('#f_type').value;$('#f_cat').innerHTML=S.cats[t].map(c=>`<option value="${escv(c)}" ${c===window._cat?'selected':''}>${cn(c)}</option>`).join('');xl($('#f_cat'))}
+// ---------- SETTINGS ----------
+const COLORS=['#2563eb','#0ea5e9','#06b6d4','#0d9488','#16a34a','#84cc16','#eab308','#f59e0b','#ea580c','#ef4444','#e11d48','#ec4899','#d946ef','#9333ea','#6366f1','#475569'];
+function vSet(){
+  $('#main').innerHTML=`
+  <div class="card"><h2>🌐 மொழி / Language</h2><div class="seg"><button class="${lang()==='ta'?'on':''}" onclick="setLang('ta')">தமிழ்</button><button class="${lang()==='en'?'on':''}" onclick="setLang('en')">English</button></div>
+  <label>🎤 குரல் மொழி / Voice language</label><div class="seg"><button class="${(S.set.vlang||'ta-IN')==='ta-IN'?'on':''}" onclick="S.set.vlang='ta-IN';save();render()">தமிழ்</button><button class="${S.set.vlang==='en-IN'?'on':''}" onclick="S.set.vlang='en-IN';save();render()">English</button></div></div>
+  <div class="card"><h2>🎨 தோற்றம்</h2>
+   <label>நிறத் தீம்</label><div class="seg" style="margin-bottom:8px"><button class="${S.set.sec!==false?'on':''}" onclick="S.set.sec=true;save();render()">🌈 பிரிவு வாரியாக நிறம்</button><button class="${S.set.sec===false?'on':''}" onclick="S.set.sec=false;save();render()">🎯 ஒரே நிறம்</button></div>
+   <div class="row" ${S.set.sec!==false?'style="opacity:.45"':''}>${COLORS.map(c=>`<button class="sw ${S.set.theme===c?'on':''}" style="background:${c}" onclick="S.set.theme='${c}';S.set.sec=false;save();render()"></button>`).join('')}
+    <label style="margin:0;display:flex;align-items:center;gap:6px;font-size:.8rem">சொந்த நிறம் <input type="color" value="${S.set.theme}" style="width:44px;height:34px;padding:2px" onchange="S.set.theme=this.value;S.set.sec=false;save();render()"></label></div>
+   <label><input type="checkbox" style="width:auto" ${S.set.dark?'checked':''} onchange="S.set.dark=this.checked;save();render()"> 🌙 Dark mode</label>
+   <label>எழுத்தின் அளவு: ${S.set.font}px</label><input type="range" min="13" max="24" value="${S.set.font}" oninput="S.set.font=+this.value;save();applyTheme();this.previousElementSibling.textContent=xlStr('எழுத்தின் அளவு')+': '+this.value+'px'"></div>
+  <div class="card"><h2>💱 பணக் குறியீடு</h2><select onchange="S.set.cur=this.value;save();render()">${Object.keys(CUR).map(c=>`<option ${S.set.cur===c?'selected':''} value="${c}">${c} (${CUR[c][0].trim()})${c==='INR'?' – இயல்பு':''}</option>`).join('')}</select></div>
+  <div class="card"><h2>🏷️ Category சேர்</h2><div class="row"><select id="nc_t" style="width:auto"><option value="exp">செலவு</option><option value="inc">வரவு</option></select><input id="nc_n" class="grow" placeholder="புதிய category"><button onclick="addCat()">சேர்</button></div></div>
+  <div class="card"><h2>🔐 பாதுகாப்பு</h2><div class="row"><button onclick="setupPin()">${S.pin?'PIN மாற்று':'PIN அமை'}</button>
+   ${S.pin?`<button class="ghost" onclick="regBio()">${S.cred?'கைரேகை மீண்டும் பதிவு':'கைரேகை / Face ID இயக்கு'}</button><button class="red" onclick="removePin()">PIN நீக்கு</button>`:''}</div>
+   <div class="mu" style="margin-top:6px">பக்கம் மறைந்தால் தானாக பூட்டிக்கொள்ளும்.</div></div>
+  <div class="card"><h2>💾 Backup</h2><div class="mu">தரவு இந்த சாதனத்தின் browser-இல் சேமிக்கப்படும். Backup எடுத்து வைக்கவும்.</div>
+   <div class="row" style="margin-top:8px"><button onclick="backupFile()">☁️ Google Drive-க்கு Backup</button><button class="ghost" onclick="restoreFile()">📂 கோப்பிலிருந்து மீட்டெடு</button></div>
+   <div class="mu" style="margin-top:6px">Backup அழுத்தியதும் வரும் பட்டியலில் Google Drive-ஐத் தேர்ந்தெடுக்கவும். மீட்டெடுக்க, Drive-இல் உள்ள கோப்பைத் தேர்ந்தெடுக்கவும்.</div>
+   <div class="row" style="margin-top:8px"><button class="ghost sm" onclick="backup()">Backup நகலெடு</button><button class="ghost sm" onclick="restore()">மீட்டெடு</button></div></div>
+  <div class="card"><h2>👁 தனியுரிமை</h2><label style="display:flex;align-items:center;gap:6px"><input type="checkbox" style="width:auto" ${S.set.hideAmt!==false?'checked':''} onchange="S.set.hideAmt=this.checked;save();render()"> தொகைகளை மறை (இயல்பாக)</label><div class="mu">தொகைகள் மறைந்திருக்கும்; 👁 தொட்டால் மட்டும் தெரியும்.</div></div>
+  <div class="card"><h2>🔔 அறிவிப்பு</h2><div class="mu">நினைவூட்டல்கள், பழக்கங்கள் ஆகியவற்றுக்கான அறிவிப்புகள் APK ஆப்பில் மட்டும் வரும்.</div>
+   <div class="mu" style="margin-top:6px">ஒலியை ஒவ்வொரு நினைவூட்டல் / பழக்கத்திலும் தேர்வு செய்யலாம். உங்கள் சொந்த ரிங்டோன்: Phone Settings → Apps → Sky Task → Notifications → "Sky Task - Phone default" → Sound.</div>
+   <button class="ghost" style="margin-top:8px" onclick="testNotif()">அறிவிப்பைச் சோதி</button>
+   <button class="ghost" style="margin-top:8px" onclick="diag()">🔧 Diagnostics</button>
+   <button class="ghost" style="margin-top:8px" onclick="exactPerm()">⏰ துல்லிய நேர அனுமதி (சரியான நேரத்தில் அறிவிப்பு)</button>
+   <div class="mu" style="margin-top:6px">அறிவிப்பு தாமதமாக வந்தால்: மேலே உள்ள பட்டனைத் தொட்டு "Alarms &amp; reminders" அனுமதியை இயக்கவும். மேலும் Phone Settings → Apps → Sky Task → Battery → Unrestricted.</div></div>`;
+}
+function addCat(){const n=$('#nc_n').value.trim();if(!n)return;const t=$('#nc_t').value;if(!S.cats[t].includes(n))S.cats[t].push(n);save();toast('சேர்க்கப்பட்டது');$('#nc_n').value=''}
+function backup(){const j=JSON.stringify(S);
+  sheet(`<h2>Backup</h2><div class="mu">இதை நகலெடுத்து பாதுகாப்பான இடத்தில் சேமிக்கவும்.</div><textarea id="bk" style="min-height:160px" readonly>${escv(j)}</textarea><div class="row" style="margin-top:8px"><button onclick="cp()">நகலெடு</button><button class="ghost" onclick="closeSheet()">மூடு</button></div>`,null);}
+function cp(){const t=$('#bk');t.select();try{navigator.clipboard.writeText(t.value).then(()=>toast('நகலெடுக்கப்பட்டது'),()=>toast('தேர்ந்தெடுத்து நகலெடுக்கவும்'))}catch(e){toast('தேர்ந்தெடுத்து நகலெடுக்கவும்')}}
+function restore(){sheet(`<h2>மீட்டெடு</h2><div class="mu">Backup உரையை ஒட்டவும். தற்போதைய தரவு மாற்றப்படும்.</div><textarea id="rs" style="min-height:160px"></textarea>${btns('மீட்டெடு')}`,()=>{
+  try{const o=JSON.parse($('#rs').value);if(!o.tasks||!o.tx)throw 0;S=Object.assign({},DEF,o);S.set=Object.assign({},DEF.set,S.set);save();toast('மீட்டெடுக்கப்பட்டது')}catch(e){toast('தவறான Backup');return false}})}
+// ---------- generic ----------
+function upsert(k,o){const i=S[k].findIndex(x=>x.id===o.id);if(i>=0)S[k][i]=o;else S[k].push(o);save()}
+function delItem(k,id){sheet(`<h2>அழிக்கவா?</h2><div class="mu">இதை மீட்க முடியாது.</div><div class="row" style="margin-top:10px"><button class="red" id="yes">ஆம், அழி</button><button class="ghost" onclick="closeSheet()">வேண்டாம்</button></div>`,null);
+  $('#yes').onclick=()=>{S[k]=S[k].filter(x=>x.id!==id);save();closeSheet();if(k==='habits'||k==='rem')syncNotifs();render()}}
+function btns(t){return `<div class="row" style="margin-top:14px"><button class="grow" id="sv">${t||'சேமி'}</button><button class="ghost" onclick="closeSheet()">ரத்து</button></div>`}
+function sheet(h,onsave){$('#modal').innerHTML=`<div class="sheet" onclick="if(event.target===this)closeSheet()"><div>${h}</div></div>`;xl($('#modal'));
+  const b=$('#sv');if(b&&onsave)b.onclick=()=>{if(onsave()===false)return;closeSheet();render()}}
+function closeSheet(){$('#modal').innerHTML=''}
+// ---------- lock ----------
+let buf='',stage='enter',first='',unlocked=false;
+async function hash(p){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('sky|'+p));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h=5381;for(const c of 'sky|'+p)h=((h<<5)+h+c.charCodeAt(0))>>>0;return 'h'+h}}
+function lockUI(msg,showBio,cancel){
+  const L=$('#lock');L.hidden=false;
+  L.innerHTML=`<div style="font-size:3rem">☁️</div><h1 style="margin:4px 0">Sky Task</h1><div id="lm">${msg}</div>
+  <div class="dots">${[0,1,2,3].map(i=>`<i class="${i<buf.length?'f':''}"></i>`).join('')}</div>
+  <div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button onclick="key('${n}')">${n}</button>`).join('')}<button onclick="${showBio?'bioUnlock()':'void 0'}" style="${showBio?'':'visibility:hidden'}">👆</button><button onclick="key('0')">0</button><button onclick="key('<')">⌫</button></div>
+  ${cancel?'<button class="ghost" style="color:#fff;border-color:#fff;margin-top:18px" onclick="cancelPin()">ரத்து</button>':''}`;
+  xl(L);
+}
+function lockNow(){if(!S.pin){toast('முதலில் அமைப்பில் PIN அமைக்கவும்');go('set');return}unlocked=false;showLock()}
+function showLock(){buf='';stage='enter';lockUI('PIN உள்ளிடவும்',!!S.cred,false);if(S.cred)setTimeout(bioUnlock,300)}
+function setupPin(){buf='';stage='new';first='';lockUI('புதிய 4 இலக்க PIN',false,true)}
+function cancelPin(){$('#lock').hidden=true}
+async function key(k){
+  if(k==='<')buf=buf.slice(0,-1);else if(buf.length<4)buf+=k;
+  lockUI($('#lm').textContent,stage==='enter'&&!!S.cred,stage!=='enter');
+  if(buf.length<4)return;
+  const p=buf;
+  if(stage==='enter'){
+    if(await hash(p)===S.pin){unlocked=true;$('#lock').hidden=true;buf=''}
+    else{buf='';lockUI('தவறான PIN, மீண்டும் முயற்சிக்கவும்',!!S.cred,false)}
+  }else if(stage==='new'){first=p;buf='';stage='confirm';lockUI('PIN-ஐ உறுதிப்படுத்தவும்',false,true)}
+  else if(stage==='confirm'){
+    if(p===first){S.pin=await hash(p);save();buf='';unlocked=true;$('#lock').hidden=true;toast('PIN அமைக்கப்பட்டது');render()}
+    else{buf='';stage='new';lockUI('பொருந்தவில்லை. புதிய PIN உள்ளிடவும்',false,true)}
+  }
+}
+function removePin(){sheet(`<h2>PIN நீக்கவா?</h2><div class="mu">பாதுகாப்பு இல்லாமல் செயலி திறக்கும்.</div><div class="row" style="margin-top:10px"><button class="red" id="yes">நீக்கு</button><button class="ghost" onclick="closeSheet()">வேண்டாம்</button></div>`,null);
+  $('#yes').onclick=()=>{S.pin=null;S.cred=null;save();closeSheet();render()}}
+const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a)));
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function regBio(){
+  if(CAP()){try{const av=await NB().isAvailable();if(!av.isAvailable){toast('இந்த phone-இல் கைரேகை / Face பதிவு செய்யப்படவில்லை. Phone Settings-இல் முதலில் பதிவு செய்யவும்.');return}await NB().verifyIdentity({reason:'Sky Task',title:'Sky Task',subtitle:'',description:''});S.cred='native';save();toast('கைரேகை இயக்கப்பட்டது');render()}catch(e){toast(xlStr('கைரேகை சரிபார்ப்பு தோல்வி')+(e&&e.message?': '+e.message:''))}return}
+  try{
+    const c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'Sky Task'},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'skytask',displayName:'Sky Task'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required'},timeout:60000}});
+    S.cred=b64(c.rawId);save();toast('கைரேகை இயக்கப்பட்டது');render();
+  }catch(e){toast('இந்த சூழலில் கைரேகை ஆதரவில்லை. PIN பயன்படுத்தவும்.')}
+}
+async function bioUnlock(){
+  if(!S.cred)return;
+  if(S.cred==='native'){try{await NB().verifyIdentity({reason:'Sky Task',title:'Sky Task',subtitle:'',description:''});unlocked=true;$('#lock').hidden=true;buf=''}catch(e){}return}
+  try{await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:unb64(S.cred)}],userVerification:'required',timeout:60000}});
+    unlocked=true;$('#lock').hidden=true;buf=''}catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&showAmt){showAmt=false;try{render()}catch(e){}}if(document.hidden&&S.pin&&unlocked){unlocked=false;showLock()}});
+// ---------- native helpers ----------
+const CAP=()=>{try{return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}catch(e){return false}};
+const _pl={};
+const plug=n=>{if(_pl[n])return _pl[n];const C=window.Capacitor||{};let p=C.Plugins&&C.Plugins[n];
+  if(!p&&typeof C.registerPlugin==='function'){try{p=C.registerPlugin(n)}catch(e){}}
+  if(!p&&typeof C.nativePromise==='function')p=new Proxy({},{get:(t,m)=>m==='then'||typeof m!=='string'?undefined:(o=>C.nativePromise(n,m,o||{}))});
+  if(!p)throw new Error('Plugin '+n+' not available');return _pl[n]=p};
+function diag(){const C=window.Capacitor||{};
+  const hd=(C.PluginHeaders||[]).map(x=>x.name).join(', ')||'-';
+  sheet(`<h2>🔧 Diagnostics</h2><div class="mu" style="white-space:pre-wrap;word-break:break-all">version: v20
+native: ${CAP()}
+platform: ${C.getPlatform?C.getPlatform():'-'}
+registerPlugin: ${typeof C.registerPlugin}
+nativePromise: ${typeof C.nativePromise}
+Plugins: ${Object.keys(C.Plugins||{}).join(', ')||'-'}
+Headers: ${hd}</div><div class="row" style="margin-top:12px"><button class="ghost grow" onclick="closeSheet()">மூடு</button></div>`)}
+const NB=()=>plug('NativeBiometric'),LN=()=>{try{return CAP()?plug('LocalNotifications'):null}catch(e){return null}},SH=()=>plug('Share'),FS=()=>plug('Filesystem');
+// ---------- tags ----------
+function parseTags(s){return [...new Set(String(s||'').split(/[\s,]+/).map(x=>x.replace(/^#+/,'').trim()).filter(Boolean))]}
+function tagStr(a){return (a||[]).map(x=>'#'+x).join(' ')}
+function chips(a){return (a&&a.length)?'<div>'+a.map(t=>`<span class="tag" data-t="${escv(t)}" onclick="openSearch('#'+this.dataset.t)">${esc('#'+t)}</span>`).join('')+'</div>':''}
+// ---------- search ----------
+function openSearch(q){
+  const tags={};[...S.diary,...S.tasks,...S.tx,...S.rem].forEach(x=>(x.tags||[]).forEach(t=>tags[t]=(tags[t]||0)+1));
+  sheet(`<h2>🔍 தேடு</h2><input id="sq" placeholder="தேடு..." value="${escv(q||'')}" oninput="runSearch()">
+  <div style="margin:8px 0">${Object.keys(tags).sort().map(t=>`<span class="tag" data-t="${escv(t)}" onclick="$('#sq').value='#'+this.dataset.t;runSearch()">${esc('#'+t)} (${tags[t]})</span>`).join('')}</div>
+  <div id="sr"></div><div class="row" style="margin-top:10px"><button class="ghost" onclick="closeSheet()">மூடு</button></div>`,null);
+  runSearch();
+}
+function runSearch(){
+  const q=($('#sq').value||'').trim().toLowerCase(),box=$('#sr');
+  if(!q){box.innerHTML='<div class="mu">சொல்லைத் தட்டச்சு செய்யவும் அல்லது ஒரு tag-ஐத் தொடவும்.</div>';xl(box);return}
+  const isT=q[0]==='#',tq=q.slice(1);
+  const m=(arr,f)=>arr.filter(x=>isT?(x.tags||[]).some(t=>t.toLowerCase().includes(tq)):(f.some(k=>String(x[k]||'').toLowerCase().includes(q))||(x.tags||[]).some(t=>t.toLowerCase().includes(q))));
+  const R=[];
+  m(S.diary,['title','text']).forEach(x=>R.push(['📔',x.title||String(x.text||'').slice(0,40),x.date,'diary',x.id]));
+  m(S.tasks,['title','details','mat','ppl','no']).forEach(x=>R.push(['✅',x.title,x.date,'tasks',x.id]));
+  m(S.tx,['note','cat']).forEach(x=>R.push([x.type==='exp'?'💸':'💰',(x.note||x.cat)+' · '+money(x.amt),x.date,'money',x.id]));
+  m(S.rem,['title','note']).forEach(x=>R.push(['🔔',x.title,x.date,'rem',x.id]));
+  m(S.shop.flatMap(l=>l.items.map(i=>({...i,lid:l.id,ln:l.name,date:'',tags:[]}))),['name']).forEach(x=>R.push(['🛒',x.name+' · '+x.ln,'','shop',x.lid]));
+  m(S.habits,['name']).forEach(x=>R.push(['🔥',x.name,'','habits',x.id]));
+  R.sort((a,b)=>a[2]<b[2]?1:-1);
+  box.innerHTML=R.length?R.slice(0,60).map(r=>`<div class="card row sp" style="padding:8px;cursor:pointer" onclick="goRes('${r[3]}','${r[4]}')"><div>${r[0]} ${esc(r[1])}</div><span class="mu">${r[2]}</span></div>`).join(''):'<div class="mu">முடிவுகள் இல்லை</div>';
+  xl(box);
+}
+function goRes(t,id){closeSheet();
+  if(t==='diary'){cur=S.diary.find(x=>x.id===id).date;view='diary'}
+  else if(t==='tasks'){cur=S.tasks.find(x=>x.id===id).date;view='tasks'}
+  else if(t==='money'){manchor=S.tx.find(x=>x.id===id).date;mp='day';mf='all';mt='all';view='money'}
+  else if(t==='shop'){shopOpen=id;view='shop'}
+  else if(t==='rem'){hsub='rem';view='habits'}
+  else{hsub='hab';view='habits'}
+  render()}
+// ---------- habits ----------
+let hsub='hab';
+const wds=i=>lang()==='en'?'SMTWTFS'[i]:['ஞா','தி','செ','பு','வி','வெ','ச'][i];
+const dowOf=d=>parse(d).getDay();
+const hDone=(h,d)=>(S.hlog[d]||[]).includes(h.id);
+const hSched=(h,d)=>(h.days||[0,1,2,3,4,5,6]).includes(dowOf(d));
+function streak(h){let n=0,d=today();if(hSched(h,d)&&!hDone(h,d))d=addDays(d,-1);for(let i=0;i<400;i++){if(hSched(h,d)){if(hDone(h,d))n++;else break}d=addDays(d,-1)}return n}
+function toggleHabit(id,d){const a=S.hlog[d]=S.hlog[d]||[];const i=a.indexOf(id);if(i>=0)a.splice(i,1);else a.push(id);save();render()}
+function vHabits(){
+  const seg=`<div class="seg" style="margin-bottom:10px"><button class="${hsub==='hab'?'on':''}" onclick="hsub='hab';render()">🔥 பழக்கங்கள்</button><button class="${hsub==='rem'?'on':''}" onclick="hsub='rem';render()">🔔 நினைவூட்டல்கள்</button></div>`;
+  $('#main').innerHTML=seg+(hsub==='hab'?habHtml():remHtml())+`<button class="fab" onclick="${hsub==='hab'?'habitForm()':'remForm()'}">+</button>`;
+}
+function habHtml(){
+  let h='';
+  if(!S.habits.length)h+='<div class="card mu">இன்னும் பழக்கங்கள் இல்லை. + அழுத்திச் சேர்க்கவும் (யோகா, தியானம், நடைப்பயிற்சி...).</div>';
+  h=dayNav('shiftDay')+h;
+  S.habits.forEach(x=>{
+    const dn=hDone(x,cur),sc=hSched(x,cur);
+    let dots='';for(let i=6;i>=0;i--){const d=addDays(cur,-i);dots+=`<span class="dd ${hDone(x,d)?'on':''} ${hSched(x,d)?'':'na'}">${wds(dowOf(d))}</span>`}
+    h+=`<div class="card"><div class="row sp"><b>${esc(x.icon)} ${esc(x.name)}</b><span class="mu">🔥 ${streak(x)} நாள் தொடர்</span></div>
+    <div style="margin:8px 0">${dots}</div>${hmLine(x,cur)}
+    <div class="row"><button class="${dn?'':'ghost'}" onclick="toggleHabit('${x.id}','${cur}')">${dn?'✔ முடிந்தது':'○ செய்தேன்'}</button>${sc?'':'<span class="mu">இன்று திட்டமில்லை</span>'}${x.time?`<span class="mu">⏰ ${x.time}</span>`:''}<button class="sm" onclick="habLog('${x.id}','${cur}')">📊 பதிவு</button><button class="sm ghost" onclick="habitForm('${x.id}')">திருத்து</button></div></div>`;
+  });
+  return h;
+}
+function habitForm(id){
+  const h=S.habits.find(x=>x.id===id)||{icon:'🧘',name:'',days:[0,1,2,3,4,5,6],time:''};
+  const P=[['🧘','யோகா','Yoga'],['🕉️','தியானம்','Meditation'],['🚶','நடைப்பயிற்சி','Walking'],['🏃','ஓட்டம்','Running'],['🏋️','உடற்பயிற்சி','Exercise'],['💧','தண்ணீர் குடி','Drink water'],['📖','வாசிப்பு','Reading'],['🛌','சீக்கிரம் தூங்கு','Sleep early']];
+  const en=lang()==='en';
+  sheet(`<h2>${id?'பழக்கத்தைத் திருத்து':'புதிய பழக்கம்'}</h2>
+  <div class="row">${P.map(p=>`<button class="ghost sm" onclick="pickHab('${p[0]}','${en?p[2]:p[1]}')">${p[0]} ${en?p[2]:p[1]}</button>`).join('')}</div>
+  <div class="grid2"><div><label>ஐகான்</label><input id="f_icon" value="${escv(h.icon)}"></div><div><label>பழக்கத்தின் பெயர்</label><input id="f_name" value="${escv(h.name)}"></div></div>
+  <label>எந்த நாட்கள்</label><div class="row">${[0,1,2,3,4,5,6].map(i=>`<label style="display:flex;align-items:center;gap:3px;margin:0"><input type="checkbox" class="f_d" value="${i}" style="width:auto" ${h.days.includes(i)?'checked':''}>${wds(i)}</label>`).join('')}</div>
+  <label>அளவீடுகள் (விருப்பம்)</label>${Object.keys(MET).map(k=>`<div class="row" style="margin:3px 0"><label style="display:flex;align-items:center;gap:4px;margin:0;flex:1"><input type="checkbox" class="f_m" value="${k}" style="width:auto" ${(h.m||[]).includes(k)?'checked':''}>${ml(k)}</label><input type="number" step="any" class="f_g" data-k="${k}" placeholder="${lang()==='en'?'Goal':'இலக்கு'}" value="${(h.goals||{})[k]||''}" style="width:90px"></div>`).join('')}
+  <label>நினைவூட்டும் நேரம் (விருப்பம்)</label><input type="time" id="f_time" value="${h.time||''}">
+  ${toneSel(h.tone)}
+  ${id?`<button class="red sm" style="margin-top:10px" onclick="delItem('habits','${id}')">அழி</button>`:''}${btns()}`,()=>{
+    const name=$('#f_name').value.trim();if(!name){toast('பெயர் தேவை');return false}
+    const days=[...document.querySelectorAll('.f_d')].filter(x=>x.checked).map(x=>+x.value);
+    if(!days.length){toast('குறைந்தது ஒரு நாளைத் தேர்ந்தெடுக்கவும்');return false}
+    const m=[...document.querySelectorAll('.f_m')].filter(x=>x.checked).map(x=>x.value),goals={};
+    document.querySelectorAll('.f_g').forEach(x=>{const v=+x.value;if(v>0&&m.includes(x.dataset.k))goals[x.dataset.k]=v});
+    upsert('habits',{id:h.id||uid(),icon:$('#f_icon').value||'⭐',name,days,time:$('#f_time').value,tone:$('#f_tone').value,m,goals});syncNotifs();
+  });
+}
+// ---------- reminders ----------
+const RC={get bill(){return lang()==='en'?'Bill':'பில்'},rent:'வாடகை',emi:'EMI / கடன்',ins:'காப்பீடு',med:'மருத்துவம்',other:'மற்றவை'};
+const RP={none:'மீண்டும் இல்லை',daily:'தினமும்',weekly:'வாரந்தோறும்',monthly:'மாதந்தோறும்',yearly:'ஆண்டுதோறும்'};
+const RL={0:'அதே நாளில்',1:'1 நாள் முன்',3:'3 நாள் முன்'};
+function advance(d,rep,anchor){
+  const x=parse(d);
+  if(rep==='daily')x.setDate(x.getDate()+1);
+  else if(rep==='weekly')x.setDate(x.getDate()+7);
+  else if(rep==='monthly'){const a=anchor||x.getDate();x.setDate(1);x.setMonth(x.getMonth()+1);x.setDate(Math.min(a,new Date(x.getFullYear(),x.getMonth()+1,0).getDate()))}
+  else if(rep==='yearly'){const a=x.getDate(),m=x.getMonth();x.setDate(1);x.setFullYear(x.getFullYear()+1);x.setMonth(m);x.setDate(Math.min(a,new Date(x.getFullYear(),m+1,0).getDate()))}
+  return fmt(x);
+}
+function remHtml(){
+  const t=today();
+  const key=r=>r.date+(r.time||'');
+  const act=S.rem.filter(r=>!r.done).sort((a,b)=>key(a)>key(b)?1:-1),dn=S.rem.filter(r=>r.done).sort((a,b)=>key(a)<key(b)?1:-1);
+  const card=(r,d)=>`<div class="card ${!d&&r.date<t?'ovd':''}"><div class="row sp"><b>🔔 ${esc(r.title)}</b>${+r.amt?`<b>${money(r.amt)}</b>`:''}</div>
+    <div class="mu">${RC[r.cat]||''} · ${r.date}${r.time?' '+r.time:''} · ${RP[r.rep||'none']}${!d&&r.date<t?' · <span class="exp">⚠️ காலதாமதம்</span>':''}</div>${chips(r.tags)}${r.note?`<div>${esc(r.note)}</div>`:''}
+    <div class="row" style="margin-top:6px">${d?'':`<button class="sm" onclick="paidForm('${r.id}')">✔ முடிந்தது / செலுத்தினேன்</button>`}<button class="sm ghost" onclick="remForm('${r.id}')">திருத்து</button></div></div>`;
+  return (act.length?act.map(r=>card(r,0)).join(''):'<div class="card mu">நினைவூட்டல்கள் இல்லை. + அழுத்திச் சேர்க்கவும்.</div>')+(dn.length?'<h2>முடிந்த நினைவூட்டல்கள்</h2>'+dn.slice(0,10).map(r=>card(r,1)).join(''):'');
+}
+function remForm(id){
+  const r=S.rem.find(x=>x.id===id)||{cat:'bill',date:today(),time:'09:00',rep:'none',lead:0,tags:[]};
+  const opt=(o,v)=>Object.keys(o).map(k=>`<option value="${k}" ${String(k)===String(v)?'selected':''}>${o[k]}</option>`).join('');
+  sheet(`<h2>${id?'நினைவூட்டலைத் திருத்து':'புதிய நினைவூட்டல்'}</h2>
+  <label>தலைப்பு</label><input id="f_title" value="${escv(r.title||'')}">
+  <div class="grid2"><div><label>Category</label><select id="f_cat">${opt(RC,r.cat)}</select></div><div><label>தொகை</label><input type="number" id="f_amt" inputmode="decimal" value="${r.amt||''}"></div></div>
+  <div class="grid2"><div><label>தேதி</label><input type="date" id="f_date" value="${r.date}"></div><div><label>நேரம்</label><input type="time" id="f_time" value="${r.time||'09:00'}"></div></div>
+  <div class="grid2"><div><label>மீண்டும் வரும் முறை</label><select id="f_rep">${opt(RP,r.rep||'none')}</select></div><div><label>முன்னறிவிப்பு</label><select id="f_lead">${opt(RL,r.lead||0)}</select></div></div>
+  ${toneSel(r.tone)}
+  <label>குறிச்சொற்கள் (Tags)</label><input id="f_tags" placeholder="#tag1 #tag2" value="${escv(tagStr(r.tags))}">
+  <label>குறிப்பு</label><input id="f_note" value="${escv(r.note||'')}">
+  ${id?`<button class="red sm" style="margin-top:10px" onclick="delItem('rem','${id}')">அழி</button>`:''}${btns()}`,()=>{
+    const title=$('#f_title').value.trim();if(!title){toast('தலைப்பு தேவை');return false}
+    const date=$('#f_date').value||today();
+    upsert('rem',{id:r.id||uid(),title,cat:$('#f_cat').value,amt:$('#f_amt').value,date,time:$('#f_time').value||'09:00',rep:$('#f_rep').value,lead:+$('#f_lead').value,tags:parseTags($('#f_tags').value),note:$('#f_note').value,tone:$('#f_tone').value,done:false,anchor:parse(date).getDate()});
+    hsub='rem';syncNotifs();
+  });
+}
+function paidForm(id){
+  const r=S.rem.find(x=>x.id===id);
+  sheet(`<h2>${esc(r.title)}</h2>
+  ${+r.amt?`<label style="display:flex;gap:6px;align-items:center;color:var(--tx)"><input type="checkbox" id="f_add" style="width:auto" checked> செலவாகக் கணக்கில் சேர் (${money(r.amt)})</label>
+  <label>Category</label><select id="f_xc">${S.cats.exp.map(c=>`<option value="${escv(c)}" ${c==='மின்சாரம்/பில்'?'selected':''}>${cn(c)}</option>`).join('')}</select>`:''}
+  ${r.rep!=='none'?'<div class="mu" style="margin-top:8px">அடுத்த தேதிக்கு நினைவூட்டல் தானாக மாறும்.</div>':''}${btns('✔ முடிந்தது')}`,()=>{
+    if(+r.amt&&$('#f_add').checked){S.tx.push({id:uid(),type:'exp',date:today(),amt:+r.amt,cat:$('#f_xc').value,note:r.title,tags:r.tags||[]});toast('செலவில் சேர்க்கப்பட்டது')}
+    if(r.rep==='none')r.done=true;else{let g=0;do{r.date=advance(r.date,r.rep,r.anchor)}while(r.date<=today()&&g++<500)}
+    save();syncNotifs();
+  });
+}
+function remCard(){
+  const t=today(),soon=addDays(t,3);
+  const l=S.rem.filter(r=>!r.done&&r.date<=soon).sort((a,b)=>a.date>b.date?1:-1);
+  if(!l.length)return '';
+  return `<div class="card"><h2>🔔 நினைவூட்டல்கள்</h2>${l.slice(0,4).map(r=>`<div class="row sp ${r.date<t?'exp':''}"><span>${esc(r.title)}${+r.amt?' · '+money(r.amt):''}</span><span class="mu">${r.date===t?'இன்று':r.date<t?'காலதாமதம்':r.date.slice(5)}</span></div>`).join('')}<button class="sm ghost" style="margin-top:8px" onclick="hsub='rem';go('habits')">அனைத்தும்</button></div>`;
+}
+function habCard(){
+  const t=today(),l=S.habits.filter(h=>hSched(h,t));
+  return `<div class="card"><h2>🔥 இன்றைய பழக்கங்கள்</h2>${l.length?l.map(h=>`<div class="row sp" style="margin:4px 0"><span>${esc(h.icon)} ${esc(h.name)}</span><button class="sm ${hDone(h,t)?'':'ghost'}" onclick="toggleHabit('${h.id}','${t}')">${hDone(h,t)?'✔':'○'}</button></div>`).join(''):'<div class="mu">இன்னும் பழக்கங்கள் இல்லை.</div>'}<button class="sm ghost" style="margin-top:8px" onclick="hsub='hab';go('habits')">+ புதிய பழக்கம்</button></div>`;
+}
+// ---------- notifications ----------
+async function syncNotifs(){
+  const ln=LN();if(!ln)return;
+  try{
+    let p=await ln.checkPermissions();
+    if(p.display!=='granted'){p=await ln.requestPermissions();if(p.display!=='granted')return}
+    for(const k of Object.keys(TONES)){try{await ln.createChannel(Object.assign({id:'sky2_'+k,name:'Sky Task - '+(k==='default'?'Phone default':k),description:'Sky Task',importance:5,visibility:1,vibration:true},k==='default'?{}:{sound:'tone_'+k+'.wav'}))}catch(e){}}
+    const pd=await ln.getPending();
+    if(pd.notifications&&pd.notifications.length)await ln.cancel({notifications:pd.notifications.map(n=>({id:n.id}))});
+    const L=[],now=Date.now();let id=1;
+    S.rem.filter(r=>!r.done).forEach(r=>{
+      let d=r.date,c=0,g=0;const max=(r.rep&&r.rep!=='none')?3:1;
+      while(c<max&&g++<500){
+        const at=parse(d);const [hh,mm]=(r.time||'09:00').split(':').map(Number);at.setHours(hh,mm,0,0);at.setDate(at.getDate()-(+r.lead||0));
+        if(at.getTime()>now){L.push({id:id++,title:'💰 '+r.title,body:(+r.amt?money(r.amt)+' · ':'')+nice(d),schedule:{at,allowWhileIdle:true},channelId:'sky2_'+(r.tone||'default')});c++}
+        if(!r.rep||r.rep==='none')break;
+        d=advance(d,r.rep,r.anchor);
+      }
+    });
+    S.tasks.filter(k=>k.time&&k.status!=='done').forEach(k=>{
+      const at=parse(k.date),[hh,mm]=k.time.split(':').map(Number);at.setHours(hh,mm,0,0);
+      if(at.getTime()>now&&L.length<450)L.push({id:id++,title:'✅ '+k.title,body:nice(k.date)+' · '+k.time,schedule:{at,allowWhileIdle:true},channelId:'sky2_default'});
+    });
+    S.habits.filter(h=>h.time).forEach(h=>{
+      const [hh,mm]=h.time.split(':').map(Number),body=xlStr('இன்றைய பழக்கம்');
+      if((h.days||[]).length>=7)L.push({id:id++,title:(h.icon||'🔥')+' '+h.name,body,schedule:{on:{hour:hh,minute:mm},allowWhileIdle:true},channelId:'sky2_'+(h.tone||'default')});
+      else (h.days||[]).forEach(dw=>L.push({id:id++,title:(h.icon||'🔥')+' '+h.name,body,schedule:{on:{weekday:dw+1,hour:hh,minute:mm},allowWhileIdle:true},channelId:'sky2_'+(h.tone||'default')}));
+    });
+    if(L.length)await ln.schedule({notifications:L});
+  }catch(e){}
+}
+async function exactPerm(){
+  const ln=LN();if(!ln){toast('APK ஆப்பில் மட்டும்');return}
+  try{const r=await ln.checkExactNotificationSetting();
+    if(r&&r.exact_alarm==='granted'){toast('துல்லிய நேர அனுமதி ஏற்கனவே உள்ளது ✔');return}
+    await ln.changeExactNotificationSetting()}catch(e){toast('Phone Settings → Apps → Sky Task → Alarms & reminders இயக்கவும்')}
+}
+async function testNotif(){
+  const ln=LN();if(!ln){webTest();return}
+  try{let p=await ln.requestPermissions();if(p.display!=='granted'){toast('அறிவிப்பு அனுமதி தேவை');return}
+    await ln.schedule({notifications:[{id:999999,title:'Sky Task',body:lang()==='en'?'Test notification works!':'சோதனை அறிவிப்பு வேலை செய்கிறது!',schedule:{at:new Date(Date.now()+10000),allowWhileIdle:true}}]});
+    toast('அறிவிப்பு 10 வினாடியில் வரும்')}catch(e){toast('அறிவிப்பு அனுமதி தேவை')}
+}
+// ---------- backup to Drive / file ----------
+async function backupFile(){
+  const json=JSON.stringify(S),name='SkyTask-backup-'+today()+'.json';
+  if(CAP()){
+    try{const w=await FS().writeFile({path:name,data:json,directory:'CACHE',encoding:'utf8'});
+      await SH().share({title:'Sky Task Backup',text:'Sky Task Backup',files:[w.uri],dialogTitle:'Save to Google Drive'})}
+    catch(e){if(!/cancel/i.test(String(e&&e.message||e)))toast('Backup தோல்வி')}
+    return}
+  try{const f=new File([json],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Sky Task Backup'});return}}catch(e){if(e&&e.name==='AbortError')return}
+  backup();
+}
+function restoreFile(){
+  const i=document.createElement('input');i.type='file';i.accept='.json,application/json,text/plain,*/*';
+  i.onchange=()=>{const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>applyRestore(r.result);r.readAsText(f)};i.click();
+}
+function applyRestore(txt){
+  try{const o=JSON.parse(txt);if(!o.tasks||!o.tx)throw 0;S=Object.assign({},DEF,o);S.set=Object.assign({},DEF.set,S.set);save();toast('மீட்டெடுக்கப்பட்டது');syncNotifs();render()}catch(e){toast('தவறான Backup')}
+}
+// ---------- tones + in-app alerts ----------
+const TONES={default:{ta:'போனின் இயல்பு ஒலி',n:[[880,.5]]},bell:{ta:'மணி',n:[[880,.25],[660,.6]]},chime:{ta:'சைம்',n:[[523,.2],[659,.2],[784,.45]]},beep:{ta:'பீப்',n:[[1000,.15],[0,.1],[1000,.15],[0,.1],[1000,.15]]},melody:{ta:'இசை',n:[[392,.2],[494,.2],[587,.2],[784,.55]]},silent:{ta:'அதிர்வு மட்டும்',n:[]}};
+const TL=Object.fromEntries(Object.entries(TONES).map(([k,v])=>[k,v.ta]));
+function playTone(id){
+  const t=TONES[id||'default']||TONES.default;if(!t.n.length)return;
+  try{const A=window.AudioContext||window.webkitAudioContext,c=new A();let at=c.currentTime;
+    t.n.forEach(([f,d])=>{if(f){const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=f;o.connect(g);g.connect(c.destination);g.gain.setValueAtTime(.3,at);g.gain.exponentialRampToValueAtTime(.001,at+d);o.start(at);o.stop(at+d)}at+=d})}catch(e){}
+}
+const _al={};
+function fireAlert(title,body,tone){
+  playTone(tone);try{if(window.Notification&&Notification.permission==='granted')new Notification(title,{body})}catch(e){}
+  try{if(navigator.vibrate)navigator.vibrate([200,100,200])}catch(e){}
+  const d=document.createElement('div');d.className='card';d.style.cssText='position:fixed;top:64px;left:10px;right:10px;z-index:70;border:2px solid var(--p);box-shadow:0 6px 20px #0004';
+  d.innerHTML='<div class="row sp"><div><b>'+esc(title)+'</b><div class="mu">'+esc(body)+'</div></div><button class="sm" onclick="this.closest(\'.card\').remove()">✖</button></div>';
+  document.body.appendChild(d);
+}
+function checkAlerts(){
+  if(CAP())return;
+  const now=new Date(),t=today(),hm=pad2(now.getHours())+':'+pad2(now.getMinutes());
+  S.tasks.filter(x=>x.time&&x.status!=='done').forEach(x=>{const at=parse(x.date),[hh,mm]=x.time.split(':').map(Number);at.setHours(hh,mm,0,0);const k='t'+x.id+x.date+x.time;
+    if(at<=now&&now-at<36e5*6&&!_al[k]){_al[k]=1;fireAlert('✅ '+x.title,nice(x.date)+' · '+x.time,'default')}});
+  S.rem.filter(r=>!r.done).forEach(r=>{
+    const at=parse(r.date);const [hh,mm]=(r.time||'09:00').split(':').map(Number);at.setHours(hh,mm,0,0);at.setDate(at.getDate()-(+r.lead||0));
+    const k='r'+r.id+r.date;
+    if(at<=now&&now-at<36e5*12&&!_al[k]){_al[k]=1;fireAlert('💰 '+r.title,(+r.amt?money(r.amt)+' · ':'')+nice(r.date),r.tone)}
+  });
+  S.habits.forEach(h=>{const k='h'+h.id+t+h.time;
+    if(h.time&&h.time===hm&&hSched(h,t)&&!hDone(h,t)&&!_al[k]){_al[k]=1;fireAlert((h.icon||'🔥')+' '+h.name,xlStr('இன்றைய பழக்கம்'),h.tone)}});
+}
+function webTest(){
+  try{if(window.Notification&&Notification.permission==='default')Notification.requestPermission()}catch(e){}
+  fireAlert('Sky Task',lang()==='en'?'Test alert works!':'சோதனை எச்சரிக்கை வேலை செய்கிறது!','bell');
+}
+const toneSel=v=>`<label>அறிவிப்பு ஒலி</label><div class="row"><select id="f_tone" class="grow">${Object.keys(TL).map(k=>`<option value="${k}" ${k===(v||'default')?'selected':''}>${TL[k]}</option>`).join('')}</select><button class="ghost sm" onclick="playTone($('#f_tone').value)">கேட்டுப்பார்</button></div>`;
+// ---------- shopping lists ----------
+let shopOpen=null;
+const UNITS={pcs:'பீஸ்',kg:'கிலோ',g:'கிராம்',l:'லிட்டர்',pkt:'பாக்கெட்',dz:'டஜன்'};
+const itAmt=(i,got)=>{const r=(got&&i.actual!==''&&i.actual!=null)?+i.actual:+i.rate;return (+i.qty||0)*(+r||0)};
+function vShop(){
+  const L=curList(),BUY=shopOpen==='BUY';
+  if(!L){
+    const bn=S.buy.length,bd=S.buy.filter(i=>i.done).length,be=S.buy.reduce((a,i)=>a+itAmt(i,false),0);
+    $('#main').innerHTML=`<div class="card" style="cursor:pointer;border:2px solid var(--p)" onclick="shopOpen='BUY';render()"><div class="row sp"><b>🧺 இன்று வாங்க</b><b>${money(be)}</b></div><div class="mu">${bd}/${bn} பொருட்கள் வாங்கியது</div></div><div class="mu" style="margin:6px 2px">📚 என் பட்டியல்கள் – பொருளைத் தேர்ந்தெடுத்து 🧺 தொடவும்</div>`+(S.shop.length?S.shop.map(l=>{const n=l.items.length,d=l.items.filter(i=>i.done).length,est=l.items.reduce((s,i)=>s+itAmt(i,false),0);
+      return `<div class="card" style="cursor:pointer" onclick="shopOpen='${l.id}';render()"><div class="row sp"><b>🛒 ${esc(l.name)}</b><b>${money(est)}</b></div><div class="mu">${n} பொருட்கள் உள்ளன</div></div>`}).join(''):'<div class="card mu">இன்னும் பட்டியல்கள் இல்லை. + அழுத்திச் சேர்க்கவும் (மளிகை, காய்கறி...).</div>')+'<button class="ghost" style="width:100%;margin-top:6px" onclick="seedLists()">📦 காய்கறி / மளிகை / வீட்டுப் பொருட்கள் பெயர்களைச் சேர்</button><button class="fab" onclick="shopForm()">+</button>';
+    return}
+  const est=L.items.reduce((s,i)=>s+itAmt(i,false),0),got=L.items.filter(i=>i.done).reduce((s,i)=>s+itAmt(i,true),0),left=L.items.filter(i=>!i.done).reduce((s,i)=>s+itAmt(i,false),0);
+  const items=[...L.items.filter(i=>!i.done),...L.items.filter(i=>i.done)];
+  $('#main').innerHTML=`<div class="card"><div class="row sp"><button class="ghost sm" onclick="shopOpen=null;render()">◀ பட்டியல்கள்</button><b>🛒 ${esc(L.name)}</b>${BUY?'<span></span>':`<button class="ghost sm" onclick="shopForm('${L.id}')">திருத்து</button>`}</div>
+   <div class="row" style="margin-top:8px"><div class="stat"><b>${money(est)}</b>மதிப்பீடு</div>${BUY?`<div class="stat"><b class="inc">${money(got)}</b>வாங்கியது</div><div class="stat"><b class="exp">${money(left)}</b>இன்னும் வாங்க</div>`:''}</div></div>
+  ${!BUY&&S.shop.length>1?'<button class="ghost" style="width:100%;margin-bottom:12px" onclick="importForm()">📥 பழைய பட்டியலில் இருந்து சேர்</button>':''}
+  <div class="card"><div class="grid2"><div><label>பொருளின் பெயர்</label><input id="q_name"></div><div><label>விலை (ஒன்றுக்கு)</label><input id="q_rate" type="number" inputmode="decimal"></div></div>
+   <div class="grid2"><div><label>எண்ணிக்கை</label><input id="q_qty" type="number" inputmode="decimal" value="1"></div><div><label>அலகு</label><select id="q_unit">${Object.keys(UNITS).map(k=>`<option value="${k}">${UNITS[k]}</option>`).join('')}</select></div></div>
+   <button style="margin-top:10px;width:100%" onclick="addItem()">+ பொருள் சேர்</button></div>
+  ${BUY?buyGroups(items):`<input placeholder="🔍 தேடு" style="margin-bottom:10px" oninput="shopFilter(this.value)">`+L.items.map(catRow).join('')}
+  <div class="row" style="margin-top:6px">${BUY?'<div class="mu" style="width:100%">✅ டிக் செய்தால் இன்றைய செலவில் தானாகச் சேரும்</div>':''}<button class="ghost" onclick="shareShop()">📤 பட்டியலைப் பகிர்</button>${BUY?'<button class="ghost" onclick="clearBought()">வாங்கியதை நீக்கு</button>':''}</div>`;
+}
+function curList(){if(shopOpen==='BUY')return{id:'BUY',name:'இன்று வாங்க',get items(){return S.buy},set items(v){S.buy=v}};return S.shop.find(x=>x.id===shopOpen)}
+const QCH=[['¼',0.25],['½',0.5],['1',1],['2',2],['3',3],['5',5]];
+function buyQty(it){const b=(S.buy||[]).filter(x=>x.name.trim().toLowerCase()===it.name.trim().toLowerCase());return b.length?b.map(x=>x.qty+' '+(UNITS[x.unit]||'')).join(', '):''}
+function pickQ(v){$('#b_qty').value=v}
+function buyForm(id){
+  const L=curList(),it=L.items.find(x=>x.id===id);if(!it)return;
+  sheet(`<h2>🧺 ${esc(it.name)}</h2><div class="mu">இன்று வாங்க வேண்டிய அளவு</div>
+  <div class="row" style="flex-wrap:wrap;margin:8px 0">${QCH.map(q=>`<button class="ghost sm" onclick="pickQ(${q[1]})">${q[0]}</button>`).join('')}</div>
+  <div class="grid2"><div><label>எண்ணிக்கை</label><input id="b_qty" type="number" inputmode="decimal" value="${escv(it.qty||'1')}"></div><div><label>அலகு</label><select id="b_unit">${Object.keys(UNITS).map(k=>`<option value="${k}" ${k===it.unit?'selected':''}>${UNITS[k]}</option>`).join('')}</select></div></div>
+  <label>விலை (ஒன்றுக்கு)</label><input id="b_rate" type="number" inputmode="decimal" value="${escv(it.rate)}">${btns('🧺 சேர்')}`,()=>{
+    const q=+$('#b_qty').value;if(!(q>0)){toast('எண்ணிக்கை உள்ளிடவும்');return false}
+    const u=$('#b_unit').value,ex=S.buy.find(x=>!x.done&&x.name.trim().toLowerCase()===it.name.trim().toLowerCase()&&x.unit===u);
+    if(ex){ex.qty=String(Math.round((+ex.qty+q)*1000)/1000)}else S.buy.push({id:uid(),name:it.name,qty:String(q),unit:u,rate:$('#b_rate').value,actual:'',done:false,src:(S.shop.find(x=>x.items.some(y=>y.id===id))||{}).name||''});
+    save();toast('இன்று வாங்க சேர்க்கப்பட்டது');
+  });
+}
+
+function importForm(){
+  const L=curList(),oth=S.shop.filter(x=>x.id!==L.id&&x.items.length);
+  if(!oth.length){toast('வேறு பட்டியல்கள் இல்லை');return}
+  sheet(`<h2>📥 பழைய பட்டியலில் இருந்து சேர்</h2><select id="im_l" onchange="imList(this.value)">${oth.map(l=>`<option value="${l.id}">${esc(l.name)} (${l.items.length})</option>`).join('')}</select><div id="im_i"></div>
+  <label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="im_r" checked style="width:20px;height:20px"> விலையையும் நகலெடு</label>${btns()}`,()=>{
+    const src=S.shop.find(x=>x.id===$('#im_l').value),ids=[...document.querySelectorAll('.im_c:checked')].map(x=>x.value),rate=$('#im_r').checked;
+    const have=new Set(L.items.map(i=>i.name.trim().toLowerCase()));let n=0;
+    src.items.filter(i=>ids.includes(i.id)&&!have.has(i.name.trim().toLowerCase())).forEach(i=>{L.items.push({id:uid(),name:i.name,qty:i.qty,unit:i.unit,rate:rate?i.rate:'',actual:'',done:false});n++});
+    save();toast(n+' பொருட்கள் சேர்க்கப்பட்டன');
+  });
+  imList(oth[0].id);
+}
+function imList(id){const l=S.shop.find(x=>x.id===id);
+  $('#im_i').innerHTML=`<div class="row" style="margin:8px 0"><button class="ghost sm" onclick="document.querySelectorAll('.im_c').forEach(x=>x.checked=true)">எல்லாம் தேர்</button></div>`+l.items.map(i=>`<label style="display:flex;gap:8px;align-items:center;margin:4px 0;color:var(--tx)"><input type="checkbox" class="im_c" value="${i.id}" checked style="width:20px;height:20px"><span>${esc(i.name)} <span class="mu">${i.qty} ${UNITS[i.unit]||''}</span></span></label>`).join('');xl($('#im_i'))}
+function shopForm(id){
+  const l=S.shop.find(x=>x.id===id)||{name:''};
+  sheet(`<h2>${id?'பட்டியலைத் திருத்து':'புதிய பட்டியல்'}</h2><label>பட்டியலின் பெயர்</label><input id="f_name" value="${escv(l.name)}">
+  ${!id&&S.shop.length?`<label>பழைய பட்டியலில் இருந்து நகலெடு (விருப்பம்)</label><select id="f_cp"><option value="">புதிதாகத் தொடங்கு</option>${S.shop.map(x=>`<option value="${x.id}">${esc(x.name)} (${x.items.length})</option>`).join('')}</select>`:''}
+  ${id?`<button class="red sm" style="margin-top:10px" onclick="delItem('shop','${id}')">அழி</button>`:''}${btns()}`,()=>{
+    const n=$('#f_name').value.trim();if(!n){toast('பட்டியலின் பெயர் தேவை');return false}
+    if(id){l.name=n;save()}else{const cp=$('#f_cp')&&S.shop.find(x=>x.id===$('#f_cp').value),o={id:uid(),name:n,items:cp?cp.items.map(i=>({id:uid(),name:i.name,qty:i.qty,unit:i.unit,rate:i.rate,actual:'',done:false})):[]};S.shop.push(o);save();shopOpen=o.id}
+  });
+}
+function addItem(){
+  const L=curList();if(!L)return;const n=$('#q_name').value.trim();if(!n){toast('பொருளின் பெயரை உள்ளிடவும்');return}
+  L.items.push({id:uid(),name:n,qty:$('#q_qty').value||'1',unit:$('#q_unit').value,rate:$('#q_rate').value,actual:'',done:false});save();render();
+  setTimeout(()=>{const e=$('#q_name');if(e)e.focus()},50);
+}
+function toggleItem(id){const L=curList(),i=L.items.find(x=>x.id===id);
+  if(L.id==='BUY'){
+    if(!i.done){if(itAmt(i,true)>0){i.done=true;syncBuyTx(i);save();render()}else{render();priceAsk(i)}}
+    else{i.done=false;syncBuyTx(i);save();render()}
+    return}
+  i.done=!i.done;save();render()}
+function buyCat(i){return /காய்|மளிகை|grocer|veg/i.test(i.src||'')?'உணவு':'ஷாப்பிங்'}
+function syncBuyTx(i){
+  const old=S.tx.find(x=>x.buyId===i.id);S.tx=S.tx.filter(x=>x.buyId!==i.id);
+  if(i.done){const a=itAmt(i,true);if(a>0)S.tx.push({id:uid(),type:'exp',date:old?old.date:today(),amt:a,cat:buyCat(i),note:i.name+' ('+i.qty+' '+(UNITS[i.unit]||'')+')',tags:[],buyId:i.id})}
+}
+function priceAsk(i){
+  sheet(`<h2>✔ ${esc(i.name)}</h2><div class="mu">${i.qty} ${UNITS[i.unit]||''}</div><label>மொத்தத் தொகை</label><input id="p_amt" type="number" inputmode="decimal"><div class="mu">தொகை இல்லாமல் விட்டால் செலவில் சேராது.</div>${btns('✔ வாங்கினேன்')}`,()=>{
+    const a=+$('#p_amt').value;i.done=true;if(a>0)i.actual=String(Math.round(a/(+i.qty||1)*100)/100);syncBuyTx(i);save()});
+  setTimeout(()=>{const e=$('#p_amt');if(e)e.focus()},80);
+}
+function buyRow(i){return `<div class="card row sp" style="padding:8px"><label style="display:flex;gap:8px;align-items:center;margin:0;color:var(--tx);flex:1"><input type="checkbox" style="width:22px;height:22px" ${i.done?'checked':''} onchange="toggleItem('${i.id}')"><span style="${i.done?'text-decoration:line-through;opacity:.6':''}">${esc(i.name)}<div class="mu">${i.qty} ${UNITS[i.unit]||''}${+i.rate||+i.actual?' × '+money(i.done&&i.actual!==''&&i.actual!=null?i.actual:i.rate)+' = <b>'+money(itAmt(i,i.done))+'</b>':''}</div></span></label><button class="sm ghost" onclick="itemForm('${i.id}')">திருத்து</button></div>`}
+function buyGroups(items){
+  if(!items.length)return '<div class="card mu">இன்று வாங்க எதுவும் இல்லை. உங்கள் பட்டியலில் 🧺 + தொடவும்.</div>';
+  const g={};items.forEach(i=>{const k=i.src||'மற்றவை';(g[k]=g[k]||[]).push(i)});
+  const ord=S.shop.map(x=>x.name),keys=Object.keys(g).sort((a,b)=>{const x=ord.indexOf(a),y=ord.indexOf(b);return (x<0?99:x)-(y<0?99:y)});
+  return keys.map(k=>`<div class="mu" style="margin:12px 2px 4px"><b>📂 ${esc(k)}</b> · ${g[k].filter(i=>i.done).length}/${g[k].length}</div>`+g[k].map(buyRow).join('')).join('');
+}
+function catRow(i){return `<div class="card row sp crow" data-n="${escv(i.name.toLowerCase())}" style="padding:8px"><div style="flex:1">${esc(i.name)}<div class="mu">${i.qty} ${UNITS[i.unit]||''}${+i.rate?' × '+money(i.rate):''}</div>${buyQty(i)?'<div class="mu" style="color:var(--p)">🧺 '+buyQty(i)+'</div>':''}</div><button class="sm" onclick="buyForm('${i.id}')">🧺 +</button><button class="sm ghost" onclick="itemForm('${i.id}')">திருத்து</button></div>`}
+function shopFilter(v){v=v.trim().toLowerCase();document.querySelectorAll('.crow').forEach(r=>r.style.display=!v||r.dataset.n.includes(v)?'':'none')}
+const SEED=[
+ ['காய்கறிகள்',/காய்கறி|veg/i,[['தக்காளி','kg'],['வெங்காயம்','kg'],['சின்ன வெங்காயம்','kg'],['உருளைக்கிழங்கு','kg'],['கேரட்','kg'],['பீன்ஸ்','kg'],['கத்தரிக்காய்','kg'],['வெண்டைக்காய்','kg'],['முருங்கைக்காய்','kg'],['அவரைக்காய்','kg'],['புடலங்காய்','kg'],['பாகற்காய்','kg'],['சுரைக்காய்','kg'],['பீர்க்கங்காய்','kg'],['வாழைக்காய்','pcs'],['வாழைப்பூ','pcs'],['வாழைத்தண்டு','pcs'],['பூசணிக்காய்','kg'],['முட்டைகோஸ்','kg'],['காலிஃபிளவர்','pcs'],['பீட்ரூட்','kg'],['முள்ளங்கி','kg'],['சேப்பங்கிழங்கு','kg'],['சேனைக்கிழங்கு','kg'],['கோவைக்காய்','kg'],['பச்சை மிளகாய்','g'],['குடைமிளகாய்','kg'],['வெள்ளரிக்காய்','kg'],['பச்சைப் பட்டாணி','kg'],['இஞ்சி','g'],['பூண்டு','g'],['எலுமிச்சை','pcs'],['தேங்காய்','pcs'],['மாங்காய்','pcs'],['கறிவேப்பிலை','pkt'],['கொத்தமல்லி','pkt'],['புதினா','pkt'],['கீரை','pkt'],['முருங்கைக்கீரை','pkt'],['பசலைக்கீரை','pkt']]],
+ ['மளிகை',/மளிகை|grocer/i,[['பச்சரிசி','kg'],['புழுங்கல் அரிசி','kg'],['இட்லி அரிசி','kg'],['கோதுமை மாவு','kg'],['அரிசி மாவு','kg'],['கடலை மாவு','kg'],['ரவை','kg'],['அவல்','kg'],['சேமியா','pkt'],['துவரம் பருப்பு','kg'],['உளுத்தம் பருப்பு','kg'],['பாசிப் பருப்பு','kg'],['கடலைப் பருப்பு','kg'],['பச்சைப் பயறு','kg'],['கொண்டைக்கடலை','kg'],['சர்க்கரை','kg'],['வெல்லம்','kg'],['உப்பு','pkt'],['சமையல் எண்ணெய்','l'],['நல்லெண்ணெய்','l'],['தேங்காய் எண்ணெய்','l'],['நெய்','pkt'],['கடுகு','g'],['சீரகம்','g'],['சோம்பு','g'],['வெந்தயம்','g'],['மிளகு','g'],['மிளகாய் வற்றல்','g'],['மல்லி (தனியா)','g'],['மஞ்சள் தூள்','pkt'],['மிளகாய்த் தூள்','pkt'],['மல்லித் தூள்','pkt'],['சாம்பார் பொடி','pkt'],['ரசப் பொடி','pkt'],['புளி','g'],['பெருங்காயம்','pkt'],['ஏலக்காய்','g'],['டீத்தூள்','pkt'],['காபித்தூள்','pkt'],['பால்','l'],['தயிர்','pkt'],['முட்டை','dz'],['பிரெட்','pkt'],['பிஸ்கட்','pkt'],['நூடுல்ஸ்','pkt']]],
+ ['வீட்டு உபயோகப் பொருட்கள்',/வீட்டு|இதர|household/i,[['குளியல் சோப்பு','pcs'],['துணி சோப்பு / சலவைத்தூள்','pkt'],['பாத்திரம் கழுவும் சோப்பு','pcs'],['பற்பசை','pcs'],['பிரஷ்','pcs'],['ஷாம்பு','pkt'],['தலை எண்ணெய்','pcs'],['டாய்லெட் கிளீனர்','pcs'],['தரை துடைக்கும் திரவம்','pcs'],['கை கழுவும் திரவம்','pcs'],['கொசு விரட்டி','pcs'],['டிஷ்யூ பேப்பர்','pkt'],['குப்பைப் பை','pkt'],['தீப்பெட்டி','pkt'],['ஊதுபத்தி','pkt'],['கற்பூரம்','pkt'],['பல்பு','pcs'],['பேட்டரி','pkt'],['அலுமினியம் ஃபாயில்','pcs'],['ஸ்கிரப்பர்','pcs']]]];
+function seedLists(){
+  let n=0;
+  SEED.forEach(([nm,re,its])=>{
+    let l=S.shop.find(x=>re.test(x.name));
+    if(!l){l={id:uid(),name:nm,items:[]};S.shop.push(l)}
+    const have=new Set(l.items.map(i=>i.name.trim().toLowerCase()));
+    its.forEach(([a,u])=>{if(!have.has(a.toLowerCase())){l.items.push({id:uid(),name:a,qty:'1',unit:u,rate:'',actual:'',done:false});n++}});
+  });
+  save();toast(n+' பொருட்கள் சேர்க்கப்பட்டன');render();
+}
+function itemForm(id){
+  const L=curList(),i=L.items.find(x=>x.id===id);
+  sheet(`<h2>பொருளைத் திருத்து</h2><label>பொருளின் பெயர்</label><input id="f_name" value="${escv(i.name)}">
+  <div class="grid2"><div><label>எண்ணிக்கை</label><input id="f_qty" type="number" inputmode="decimal" value="${escv(i.qty)}"></div><div><label>அலகு</label><select id="f_unit">${Object.keys(UNITS).map(k=>`<option value="${k}" ${k===i.unit?'selected':''}>${UNITS[k]}</option>`).join('')}</select></div></div>
+  <div class="grid2"><div><label>விலை (ஒன்றுக்கு)</label><input id="f_rate" type="number" inputmode="decimal" value="${escv(i.rate)}"></div><div><label>உண்மை விலை (ஒன்றுக்கு)</label><input id="f_act" type="number" inputmode="decimal" value="${escv(i.actual)}"></div></div>
+  <button class="red sm" style="margin-top:10px" id="di">அழி</button>${btns()}`,()=>{
+    const n=$('#f_name').value.trim();if(!n){toast('பொருளின் பெயரை உள்ளிடவும்');return false}
+    Object.assign(i,{name:n,qty:$('#f_qty').value||'1',unit:$('#f_unit').value,rate:$('#f_rate').value,actual:$('#f_act').value});if(L.id==='BUY')syncBuyTx(i);save();
+  });
+  $('#di').onclick=()=>{L.items=L.items.filter(x=>x.id!==id);save();closeSheet();render()};
+}
+function clearBought(){const L=curList();L.items=L.items.filter(i=>!i.done);save();render()}
+function postShop(){
+  const L=curList(),g=L.items.filter(i=>i.done&&!i.posted);
+  if(!g.length){toast('வாங்கிய பொருட்கள் எதுவும் இல்லை');return}
+  const amt=g.reduce((s,i)=>s+itAmt(i,true),0);
+  sheet(`<h2>🛒 ${esc(L.name)}</h2><label>மொத்தத் தொகை</label><input id="f_amt" type="number" inputmode="decimal" value="${amt}">
+  <label>Category</label><select id="f_xc">${S.cats.exp.map(c=>`<option value="${escv(c)}" ${c==='ஷாப்பிங்'?'selected':''}>${cn(c)}</option>`).join('')}</select>${btns()}`,()=>{
+    const a=+$('#f_amt').value;if(!(a>0)){toast('தொகை உள்ளிடவும்');return false}
+    S.tx.push({id:uid(),type:'exp',date:today(),amt:a,cat:$('#f_xc').value,note:L.name,tags:[]});g.forEach(i=>i.posted=true);save();toast('செலவில் சேர்க்கப்பட்டது');
+  });
+}
+async function shareShop(){
+  const L=curList(),txt=L.name+'\n'+L.items.map(i=>(i.done?'✔ ':'☐ ')+i.name+' – '+i.qty+' '+(lang()==='en'?({pcs:'pcs',kg:'kg',g:'g',l:'L',pkt:'pkt',dz:'dozen'})[i.unit]:UNITS[i.unit])+(+i.rate?' × '+money(i.rate):'')).join('\n');
+  try{if(CAP()){await SH().share({text:txt,dialogTitle:'Share list'});return}
+    if(navigator.share){await navigator.share({text:txt});return}}catch(e){if(/cancel|abort/i.test(String(e&&(e.message||e.name))))return}
+  sheet(`<h2>📤</h2><textarea id="bk" style="min-height:160px" readonly>${escv(txt)}</textarea><div class="row" style="margin-top:8px"><button onclick="cp()">நகலெடு</button><button class="ghost" onclick="closeSheet()">மூடு</button></div>`,null);
+}
+// ---------- init ----------
+function tick(){
+  const t=today();
+  if(t!==window._lastDay){window._lastDay=t;if(cur<t&&view!=='tasks'&&view!=='diary')cur=t;if(manchor<t&&mp==='day')manchor=t;carry();render()}
+}
+window._lastDay=today();
+carry();render();
+if(S.pin)showLock();else unlocked=true;
+setInterval(tick,30000);
+setInterval(checkAlerts,20000);setTimeout(checkAlerts,1500);
+setTimeout(syncNotifs,2000);setTimeout(pushWidget,2500);
+</script>
+</body>
+</html>

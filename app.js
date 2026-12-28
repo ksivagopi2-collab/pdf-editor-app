@@ -43,33 +43,6 @@ async function saveFile(name, data) {
   a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
   setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
 }
-
-/* ---------- save back to the original file (Android) ---------- */
-function nativeFA() {
-  var C = window.Capacitor;
-  return (C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins.FileAccess) ? C.Plugins.FileAccess : null;
-}
-function b64ToU8(b) { var s = atob(b), u = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
-async function saveToOriginal(bytes) {
-  var FA = nativeFA();
-  if (!FA || !S.uri) return false;
-  try {
-    await FA.write({ uri: S.uri, data: u8ToBase64(bytes) });
-    toast('Saved to ' + S.name);
-    return true;
-  } catch (err) {
-    console.error(err);
-    toast('Could not save to the original file. Choose where to save instead.', 4500);
-    return false;
-  }
-}
-async function openFromIntent(r) {
-  if (!r || !r.data) return;
-  if (!(await okToReplace())) return;
-  await openDocument(b64ToU8(r.data), r.name || 'document.pdf');
-  S.uri = r.canWrite ? r.uri : null;
-  showTab('edit');
-}
 async function doSave(name, data) {
   try { await saveFile(name, data); toast('Saved ' + name); }
   catch (err) {
@@ -109,7 +82,7 @@ async function addSource(bytes, name) {
 async function openDocument(bytes, name) {
   busy('Opening…');
   try {
-    S.srcs = {}; S.pages = await addSource(bytes, name); S.name = name; S.uri = null; S.hist = []; S.sel = null;
+    S.srcs = {}; S.pages = await addSource(bytes, name); S.name = name; S.hist = []; S.sel = null;
     $('undo').disabled = true; $('fname').textContent = name; closeSheets(); rebuildStage();
     if (S.tab === 'pages') renderThumbs();
   } catch (err) { console.error(err); toast('Could not open this PDF. If it has a password, remove it first.', 4500); }
@@ -120,7 +93,7 @@ function newDocument(paper, orient, n) {
   var pp = PE.PAPER[paper] || PE.PAPER.A4, w = pp[0], h = pp[1];
   if (orient === 'landscape') { var t = w; w = h; h = t; }
   S.srcs = {}; S.pages = []; for (var i = 0; i < n; i++) S.pages.push(blankPage(w, h));
-  S.name = 'New document'; S.uri = null; S.hist = []; S.sel = null; $('undo').disabled = true; $('fname').textContent = S.name;
+  S.name = 'New document'; S.hist = []; S.sel = null; $('undo').disabled = true; $('fname').textContent = S.name;
   rebuildStage();
 }
 
@@ -164,7 +137,7 @@ function rebuildStage() {
   var stage = $('stage'); stage.textContent = '';
   if (S.io) S.io.disconnect();
   S.stage = [];
-  if (!S.pages.length) { stage.innerHTML = '<div class="empty">No pages. Open a PDF or create a new one.</div>'; return; }
+  if (!S.pages.length) { showWelcome(); return; }
   S.io = new IntersectionObserver(function (es) {
     es.forEach(function (en) { if (en.isIntersecting) { var P = S.stage[+en.target.dataset.i]; if (P) renderCanvas(P); } });
   }, { rootMargin: '700px 0px' });
@@ -964,7 +937,7 @@ $('size').onchange = function () { $('custom-row').hidden = this.value !== 'cust
 $('save').onclick = async function () {
   if (!S.pages.length) return;
   busy('Preparing PDF…');
-  try { var bytes = await build(S.pages); unbusy(); if (!(await saveToOriginal(bytes))) await doSave(baseName() + '-edited.pdf', bytes); }
+  try { var bytes = await build(S.pages); unbusy(); await doSave(baseName() + '-edited.pdf', bytes); }
   catch (err) { unbusy(); console.error(err); toast('Could not build the PDF: ' + (err && err.message || 'unknown error'), 5000); }
 };
 $('sp-extract').onclick = async function () {
@@ -999,25 +972,6 @@ $('file').onchange = async function (ev) {
   if (!(await okToReplace())) return;
   await openDocument(new Uint8Array(await f.arrayBuffer()), f.name); showTab('edit');
 };
-(function () {
-  var lb = document.querySelector('label[for="file"]');
-  if (!lb) return;
-  lb.addEventListener('click', async function (ev) {
-    var FA = nativeFA();
-    if (!FA) return;
-    ev.preventDefault();
-    if (!(await okToReplace())) return;
-    var r;
-    try { r = await FA.open(); }
-    catch (err) {
-      if (err && (err.code === 'cancelled' || /cancel/i.test(err.message || ''))) return;
-      console.error(err); $('file').click(); return;
-    }
-    await openDocument(b64ToU8(r.data), r.name);
-    S.uri = r.canWrite ? r.uri : null;
-    showTab('edit');
-  });
-})();
 $('sample').onclick = async function () { if (!(await okToReplace())) return; await loadSample(); showTab('edit'); };
 
 /* ---------- convert tab ---------- */
@@ -1093,6 +1047,19 @@ async function makeSample() {
 }
 async function loadSample() { busy('Loading sample…'); try { await openDocument(await makeSample(), 'Sample document'); } finally { unbusy(); } }
 
+/* ---------- welcome screen ---------- */
+function showWelcome() {
+  var st = $('stage');
+  st.innerHTML = '<div class="welcome"><div class="wlogo">PDF</div><h2>PDF Editor</h2><p>Read, edit, sign and convert your PDFs.</p>' +
+    '<button class="wbtn primary" id="w-open">Open a PDF</button>' +
+    '<button class="wbtn" id="w-new">Create a new PDF</button>' +
+    '<button class="wbtn" id="w-img">Edit an image</button>' +
+    '<button class="wbtn" id="w-sample">Try a sample document</button></div>';
+  $('w-open').onclick = function () { $('file').click(); };
+  $('w-new').onclick = function () { newDocument('A4', 'portrait', 1); showTab('edit'); setTool('text'); };
+  $('w-img').onclick = function () { $('ie-file').click(); };
+  $('w-sample').onclick = function () { loadSample().catch(function (e) { toast('Could not load the sample: ' + (e && e.message || e)); }); };
+}
 /* ---------- setup ---------- */
 function fillPapers() {
   ['bl-paper', 'nw-paper', 'wd-paper', 'im-paper'].forEach(function (id) {
@@ -1104,17 +1071,23 @@ function fillPapers() {
   });
 }
 fillPapers();
+window.IEHooks = {
+  save: doSave,
+  toPdf: async function (file) {
+    if (!(await okToReplace())) return;
+    busy('Creating PDF…');
+    try {
+      var bytes = await PE.imagesToPdf([file], 'A4', 'auto', 'fit');
+      unbusy(); $('imged').hidden = true; document.body.classList.remove('ie-open');
+      await openDocument(new Uint8Array(bytes), baseNameOf(file.name) + '.pdf'); showTab('edit');
+    } catch (err) { unbusy(); console.error(err); toast('Could not create the PDF.', 4000); }
+  }
+};
+function baseNameOf(n) { return String(n || 'image').replace(/\.[^.]+$/, ''); }
 (async function () {
   try { dl = (window.claude && window.claude.use) ? await window.claude.use('downloads') : null; } catch (e) { dl = null; }
   setTool('hand');
-  try { await loadSample(); } catch (e) { console.error(e); $('stage').innerHTML = '<div class="empty">Open a PDF to start.</div>'; }
-  try {
-    var FA0 = nativeFA();
-    if (FA0) {
-      try { FA0.addListener('fileIntent', openFromIntent); } catch (e) { /* ignore */ }
-      await openFromIntent(await FA0.getLaunchFile());
-    }
-  } catch (e) { console.error(e); }
+  showWelcome();
 })();
 /* ---------- update check (Android app only) ---------- */
 async function checkUpdate() {

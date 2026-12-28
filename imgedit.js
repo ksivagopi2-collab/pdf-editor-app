@@ -494,6 +494,10 @@
     var u8 = new Uint8Array(await b.arrayBuffer());
     if (hooks().save) await hooks().save(S.name + '-edited.' + ext, u8);
   }
+  $('ie-share').onclick = async function () {
+    var b = await blobOf('image/png'); $('ie-save-menu').hidden = true; if (!b) return;
+    var u8 = new Uint8Array(await b.arrayBuffer()); if (hooks().share) await hooks().share(S.name + '-edited.png', u8);
+  };
   $('ie-png').onclick = function () { exportAs('image/png'); };
   $('ie-jpg').onclick = function () { exportAs('image/jpeg'); };
   $('ie-pdf').onclick = async function () {

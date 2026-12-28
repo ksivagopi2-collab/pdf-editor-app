@@ -30,13 +30,21 @@ function u8ToBase64(u8) {
   for (var i = 0; i < u8.length; i += CH) out.push(String.fromCharCode.apply(null, u8.subarray(i, i + CH)));
   return btoa(out.join(''));
 }
+function isNative() { var C = window.Capacitor; return !!(C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins.Filesystem); }
+async function shareFile(name, data) {
+  var C = window.Capacitor, u8 = typeof data === 'string' ? new TextEncoder().encode(data) : data;
+  var r = await C.Plugins.Filesystem.writeFile({ path: name.replace(/[^A-Za-z0-9 ._-]/g, '_'), data: u8ToBase64(u8), directory: 'CACHE' });
+  if (C.Plugins.Share) await C.Plugins.Share.share({ title: name, dialogTitle: 'Share or send', url: r.uri });
+}
 async function saveFile(name, data) {
   if (dl) { await dl.save({ filename: name, data: data }); return; }
-  var C = window.Capacitor;
-  if (C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins.Filesystem) {
-    var u8 = typeof data === 'string' ? new TextEncoder().encode(data) : data;
-    var r = await C.Plugins.Filesystem.writeFile({ path: name.replace(/[^A-Za-z0-9 ._-]/g, '_'), data: u8ToBase64(u8), directory: 'CACHE' });
-    if (C.Plugins.Share) await C.Plugins.Share.share({ title: name, dialogTitle: 'Save or share', url: r.uri });
+  if (isNative()) {
+    var C = window.Capacitor, u8 = typeof data === 'string' ? new TextEncoder().encode(data) : data, safe = name.replace(/[^A-Za-z0-9 ._-]/g, '_');
+    try {
+      await C.Plugins.Filesystem.writeFile({ path: 'PDF Editor/' + safe, data: u8ToBase64(u8), directory: 'DOCUMENTS', recursive: true });
+      return { saved: 'Documents/PDF Editor/' + safe };
+    } catch (e) { console.warn('Direct save failed, sharing instead', e); }
+    await shareFile(name, u8);
     return;
   }
   var blob = new Blob([data]), a = document.createElement('a');
@@ -44,7 +52,7 @@ async function saveFile(name, data) {
   setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
 }
 async function doSave(name, data) {
-  try { await saveFile(name, data); toast('Saved ' + name); }
+  try { var r = await saveFile(name, data); toast(r && r.saved ? 'Saved in ' + r.saved : 'Saved ' + name, r && r.saved ? 6000 : 2800); }
   catch (err) {
     if ((err && err.code === 'declined') || /cancel/i.test((err && err.message) || '')) toast('Save cancelled.');
     else if (err && err.code === 'host_unavailable') toast('This app cannot save files here. Open it in a browser or on a computer.', 5000);
@@ -1073,6 +1081,7 @@ function fillPapers() {
 fillPapers();
 window.IEHooks = {
   save: doSave,
+  share: async function (name, u8) { try { if (isNative()) await shareFile(name, u8); else await saveFile(name, u8); } catch (e) { toast('Could not share: ' + ((e && e.message) || e), 4000); } },
   toPdf: async function (file) {
     if (!(await okToReplace())) return;
     busy('Creating PDF…');

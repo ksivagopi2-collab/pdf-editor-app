@@ -324,6 +324,13 @@
     <button type="button" id="ie-area-del">Erase</button>
     <button type="button" id="ie-area-crop">Crop</button>
   </div>
+  <div id="ie-objbar" class="ie-areabar" hidden>
+    <button type="button" id="ie-o-edit" class="primary">Edit</button>
+    <button type="button" id="ie-o-sm">A−</button>
+    <button type="button" id="ie-o-big">A+</button>
+    <button type="button" id="ie-o-dup">Copy</button>
+    <button type="button" id="ie-o-del" class="danger">Delete</button>
+  </div>
   <div class="ie-tools">
     <button type="button" id="ie-t-tap" aria-pressed="true">Tap word</button>
     <button type="button" id="ie-t-area" aria-pressed="false">Select area</button>
@@ -346,14 +353,12 @@
         <label class="field">Font
           <select id="ie-family"><option value="auto">Auto</option><option value="sans">Sans</option><option value="serif">Serif</option><option value="mono">Mono</option><option value="tamil">Tamil</option></select>
         </label>
-        <label class="field">Text colour <input type="color" id="ie-color" value="#141414"></label>
-        <label class="field">Align <select id="ie-align"><option value="left">Left</option><option value="center">Center</option><option value="right">Right</option></select></label>
+        <label class="field">Colour <input type="color" id="ie-color" value="#141414"></label>
       </div>
       <div class="row ie-checks">
         <label><input type="checkbox" id="ie-bold"> Bold</label>
         <label><input type="checkbox" id="ie-italic"> Italic</label>
         <label><input type="checkbox" id="ie-ul"> Underline</label>
-        <label><input type="checkbox" id="ie-fit" checked> Fit to box</label>
       </div>
       <div class="row ie-checks">
         <label><input type="checkbox" id="ie-cover" checked> Erase the old text</label>
@@ -363,7 +368,6 @@
       <div class="row">
         <button type="button" id="ie-apply" class="primary">Apply</button>
         <button type="button" id="ie-cancel">Cancel</button>
-        <button type="button" id="ie-delete" class="danger">Delete text</button>
       </div>
     </div>
   </div>

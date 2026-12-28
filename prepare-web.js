@@ -49,7 +49,7 @@ for (const [from, to] of libs) {
       const p = path.join(base, d, lang + '.traineddata.gz');
       if (fs.existsSync(p)) { found = p; break; }
     }
-    if (found) fs.copyFileSync(found, path.join(tess, 'lang', lang + '.traineddata.gz')); else console.warn('OCR language data missing: ' + lang);
+    if (found) fs.writeFileSync(path.join(tess, 'lang', lang + '.traineddata'), require('zlib').gunzipSync(fs.readFileSync(found))); else console.warn('OCR language data missing: ' + lang);
   }
 })();
 fs.writeFileSync(path.join(www, 'version.json'), JSON.stringify({

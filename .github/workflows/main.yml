@@ -38,12 +38,15 @@ jobs:
       - name: Set the app icon
         run: |
           RES=android/app/src/main/res
+          IM=$(command -v magick || command -v convert || true)
+          if [ -z "$IM" ]; then sudo apt-get update -y && sudo apt-get install -y imagemagick; IM=$(command -v magick || command -v convert); fi
+          echo "Using $IM"
           for pair in mdpi:48:108 hdpi:72:162 xhdpi:96:216 xxhdpi:144:324 xxxhdpi:192:432; do
             IFS=: read d s f <<< "$pair"
             mkdir -p $RES/mipmap-$d
-            convert icon.png -resize ${s}x${s} $RES/mipmap-$d/ic_launcher.png
-            convert icon.png -resize ${s}x${s} $RES/mipmap-$d/ic_launcher_round.png
-            convert icon-fg.png -resize ${f}x${f} $RES/mipmap-$d/ic_launcher_foreground.png
+            $IM icon.png -resize ${s}x${s} $RES/mipmap-$d/ic_launcher.png
+            $IM icon.png -resize ${s}x${s} $RES/mipmap-$d/ic_launcher_round.png
+            $IM icon-fg.png -resize ${f}x${f} $RES/mipmap-$d/ic_launcher_foreground.png
           done
           mkdir -p $RES/values
           printf '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n  <color name="ic_launcher_background">#0D3B3F</color>\n</resources>\n' > $RES/values/ic_launcher_background.xml
